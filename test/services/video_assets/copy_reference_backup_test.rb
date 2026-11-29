@@ -45,6 +45,7 @@ class CopyReferenceBackupTest < ActiveSupport::TestCase
 
   test 'public backup folders are refused' do
     Dir.mkdir(@directory, 0o755)
+    File.chmod(0o755, @directory)
     assert_raises(ArgumentError) { @service.write([@row], user: @user) }
     assert_empty Dir.children(@directory)
   end

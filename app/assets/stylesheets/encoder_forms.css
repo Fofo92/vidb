@@ -106,3 +106,29 @@
 @media (max-width: 480px) {
   .encoder-episode-form .encoder-episode-reference { grid-template-columns: minmax(0, 1fr); }
 }
+
+.encoder-film-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: .9rem;
+}
+
+.encoder-film-layout > .encoder-proposal-artwork {
+  float: none;
+  flex: 0 0 116px;
+  margin: 0;
+}
+
+.encoder-film-layout .encoder-proposal-artwork img {
+  width: 116px;
+  height: 174px;
+}
+
+.encoder-film-details { flex: 1; min-width: 0; }
+.encoder-film-details input[type="submit"] { max-width: 100%; white-space: normal; }
+
+@media (max-width: 575px) {
+  .encoder-film-layout { flex-direction: column; }
+  .encoder-film-layout > .encoder-proposal-artwork { flex: none; }
+  .encoder-film-details { width: 100%; }
+}

@@ -32,6 +32,7 @@ class RelocationJournalTest < ActiveSupport::TestCase
 
   test 'refuses shared journal directories' do
     Dir.mkdir(@directory, 0o755)
+    File.chmod(0o755, @directory)
     assert_raises(ArgumentError) { journal.open(@asset) { flunk } }
     assert_empty Dir.children(@directory)
   end
