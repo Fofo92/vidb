@@ -16,6 +16,16 @@ module Tv
 
     class Warning < StandardError; end
 
+    class Conflict < Warning
+      attr_reader :starts_at, :ends_at
+
+      def initialize(message, starts_at:, ends_at:)
+        super(message)
+        @starts_at = starts_at
+        @ends_at = ends_at
+      end
+    end
+
     def initialize(schedules:, attributes:)
       @schedules = schedules
       @attributes = attributes
@@ -46,7 +56,8 @@ module Tv
       zone = Time.find_zone!("Europe/Paris")
       window = "#{starts_at.in_time_zone(zone).strftime('%d/%m %H:%M')}–" \
                "#{ends_at.in_time_zone(zone).strftime('%H:%M')}"
-      raise Warning, "conflit de multiplex #{window} : #{count} multiplex pour #{TUNERS} tuners."
+      raise Conflict.new("conflit de multiplex #{window} : #{count} multiplex pour #{TUNERS} tuners.",
+                         starts_at:, ends_at:)
     end
 
     def verify_known_channels!(active, unknown)

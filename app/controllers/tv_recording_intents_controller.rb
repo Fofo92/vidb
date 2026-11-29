@@ -1,5 +1,9 @@
 class TvRecordingIntentsController < ApplicationController
+  include TvReducedPaddingConfirmation
+
   SCHEDULING_ERRORS = Tv::RecordingIntentScheduler::ERRORS
+
+  rescue_from Tv::RecordingIntentScheduler::ReducedPaddingAvailable, with: :show_padding_proposal
 
   def index
     @filters = params.permit(:q, :date, :channel, :state, :history)
@@ -35,6 +39,10 @@ class TvRecordingIntentsController < ApplicationController
   end
 
   private
+
+  def show_padding_proposal(error)
+    redirect_to_padding_proposal(tv_guide_path(guide_params), error, return_to: "guide")
+  end
 
   def select_and_schedule
     observation = Tv::BroadcastObservation.find(params.require(:broadcast_observation_id))

@@ -1,5 +1,9 @@
 class TvRecordingIntentSchedulesController < ApplicationController
+  include TvReducedPaddingConfirmation
+
   SCHEDULING_ERRORS = Tv::RecordingIntentScheduler::ERRORS
+
+  rescue_from Tv::RecordingIntentScheduler::ReducedPaddingAvailable, with: :show_padding_proposal
 
   def create
     schedule = schedule_intent(Tv::RecordingIntent.find(params[:tv_recording_intent_id]))
@@ -15,6 +19,10 @@ class TvRecordingIntentSchedulesController < ApplicationController
   end
 
   private
+
+  def show_padding_proposal(error)
+    redirect_to_padding_proposal(return_path, error, return_to: params[:return_to])
+  end
 
   def redirect_to_confirmed_schedule(schedule)
     redirect_to(return_path, notice: "Programmation Kaffeine confirmée (n° #{schedule.key}).")
@@ -40,6 +48,6 @@ class TvRecordingIntentSchedulesController < ApplicationController
 
   def schedule_intent(intent)
     client = Tv::KaffeineDbus.new
-    Tv::RecordingIntentScheduler.new(recording_intent: intent, client:).call
+    Tv::RecordingIntentScheduler.new(recording_intent: intent, client:, padding: confirmed_padding(intent)).call
   end
 end

@@ -85,8 +85,31 @@ module Tv
       error = assert_raises(MultiplexCapacityGuard::Warning) { scheduler(client).call }
 
       assert_match(/5 multiplex pour 4 tuners/, error.message)
+      assert_match(/même sans marge/, error.message)
       assert_empty client.created
       assert_nil @intent.reload.kaffeine_schedule_link
+    end
+
+    test "proposes a smaller margin and creates the capture only after confirmation" do
+      @intent.update!(requested_padding_before_seconds: 900, effective_padding_before_seconds: 900,
+                      requested_padding_after_seconds: 900, effective_padding_after_seconds: 900)
+      entries = ["Gulli", "Arte", "TF1", "RMC STORY"].each_with_index.map do |channel, index|
+        concurrent(101 + index, channel).with(starts_at: Time.utc(2030, 1, 1, 17), duration_seconds: 3000)
+      end
+      client = FakeClient.new(entries:)
+
+      error = assert_raises(RecordingIntentScheduler::ReducedPaddingAvailable) { scheduler(client).call }
+
+      assert_equal [600, 900], error.proposal.values_at("before", "after")
+      assert_empty client.created
+      assert_equal 900, @intent.reload.effective_padding_before_seconds
+
+      schedule = RecordingIntentScheduler.new(recording_intent: @intent, client:, padding: [600, 900]).call
+
+      assert_equal Time.utc(2030, 1, 1, 17, 50), schedule.starts_at
+      assert_equal 6900, schedule.duration_seconds
+      assert_equal 600, @intent.reload.effective_padding_before_seconds
+      assert_equal 900, @intent.requested_padding_before_seconds
     end
 
     test "allows four multiplexes when two recordings share one" do

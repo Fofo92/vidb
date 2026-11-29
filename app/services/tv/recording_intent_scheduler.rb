@@ -4,6 +4,15 @@ module Tv
     class ScheduledEpisodeDuplicate < StandardError; end
     class ProgrammeEnded < RecordingIntentScheduleAttributes::Unavailable; end
 
+    class ReducedPaddingAvailable < StandardError
+      attr_reader :proposal
+
+      def initialize(message, proposal:)
+        super(message)
+        @proposal = proposal
+      end
+    end
+
     ERRORS = [
       RecordingIntentScheduleAttributes::Unavailable,
       KaffeineScheduleMatcher::AmbiguousMatch,
@@ -17,11 +26,12 @@ module Tv
       ActiveRecord::RecordInvalid
     ].freeze
 
-    def initialize(recording_intent:, client:, manager: nil, lock: KaffeineScheduleLock.new)
+    def initialize(recording_intent:, client:, manager: nil, lock: KaffeineScheduleLock.new, padding: nil)
       @recording_intent = recording_intent
       @client = client
       @manager = manager || KaffeineScheduleManager.new(client:)
       @lock = lock
+      @padding = padding
     end
 
     def call
@@ -29,15 +39,40 @@ module Tv
         raise ProgrammeEnded, "Ce programme est terminé et ne peut plus être programmé."
       end
 
-      @lock.synchronize do
-        attributes = RecordingIntentScheduleAttributes.new(recording_intent: @recording_intent).call
-        link = KaffeineScheduleLink.find_by(recording_intent_id: @recording_intent.id)
-
-        link ? verified_link(link, attributes) : create_or_adopt
-      end
+      @lock.synchronize { schedule_under_lock }
     end
 
     private
+
+    def schedule_under_lock
+      link = KaffeineScheduleLink.find_by(recording_intent_id: @recording_intent.id)
+      if link
+        raise LinkedScheduleMismatch, "Cette capture est déjà programmée." if @padding
+
+        return verified_link(link, schedule_attributes)
+      end
+
+      apply_confirmed_padding
+      create_or_adopt
+    end
+
+    def schedule_attributes
+      RecordingIntentScheduleAttributes.new(recording_intent: @recording_intent).call
+    end
+
+    def apply_confirmed_padding
+      return unless @padding
+
+      before, after = @padding
+      intent = @recording_intent
+      unless intent.capture_override.blank? &&
+             before.between?(0, intent.effective_padding_before_seconds) &&
+             after.between?(0, intent.effective_padding_after_seconds)
+        raise RecordingIntentScheduleAttributes::Unavailable, "Les marges ont changé. Reprends la programmation."
+      end
+
+      intent.assign_attributes(effective_padding_before_seconds: before, effective_padding_after_seconds: after)
+    end
 
     def verified_link(link, attributes)
       schedule = @client.schedules.find { |entry| entry.key == link.kaffeine_key }
@@ -53,7 +88,10 @@ module Tv
       schedule = plan.already_scheduled? ? plan.existing_schedule : create_with_capacity_check(plan.attributes)
       origin = plan.already_scheduled? ? :preexisting : :created_by_vidb
 
-      KaffeineScheduleLink.attach!(recording_intent: @recording_intent, schedule:, origin:)
+      RecordingIntent.transaction do
+        @recording_intent.save! if @padding
+        KaffeineScheduleLink.attach!(recording_intent: @recording_intent, schedule:, origin:)
+      end
       schedule
     end
 
@@ -62,6 +100,11 @@ module Tv
       check_duplicate!(schedules)
       MultiplexCapacityGuard.new(schedules:, attributes:).check!
       @manager.create(**attributes)
+    rescue MultiplexCapacityGuard::Conflict => e
+      raise if @padding || @recording_intent.capture_override.present?
+
+      proposal = ReducedRecordingPadding.new(recording_intent: @recording_intent, schedules:, attributes:).call
+      raise ReducedPaddingAvailable.new(e.message, proposal:)
     end
 
     def check_duplicate!(schedules)

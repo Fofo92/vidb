@@ -1,0 +1,24 @@
+<% if (proposal = flash[:tv_reduced_padding]) %>
+  <div class="alert alert-warning">
+    <% capture_start = Time.iso8601(proposal.fetch("starts_at")).in_time_zone("Europe/Paris") %>
+    <% capture_end = Time.iso8601(proposal.fetch("ends_at")).in_time_zone("Europe/Paris") %>
+    <% margins = proposal.values_at("before", "after").map do |seconds|
+         minutes, remainder = seconds.divmod(60)
+         remainder.zero? ? "#{minutes} min" : "#{minutes} min #{remainder} s"
+       end %>
+    <p class="mb-2">
+      <strong><%= proposal.fetch("title") %></strong> ·
+      Capture proposée du <%= l(capture_start, format: "%d/%m à %H:%M:%S") %>
+      au <%= l(capture_end, format: "%d/%m à %H:%M:%S") %>
+      avec <%= margins.first %> avant et <%= margins.last %> après.
+    </p>
+    <%= form_with url: tv_recording_intent_schedule_path(proposal.fetch("intent_id")), method: :post do %>
+      <%= hidden_field_tag :padding_confirmation, proposal.fetch("token") %>
+      <%= hidden_field_tag :return_to, proposal["return_to"] %>
+      <% request.query_parameters.slice("date", "guide_source_id", "zoom", "all_channels").each do |key, value| %>
+        <%= hidden_field_tag key, value %>
+      <% end %>
+      <%= submit_tag "Programmer avec ces marges réduites", class: "btn btn-warning" %>
+    <% end %>
+  </div>
+<% end %>

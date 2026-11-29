@@ -1,5 +1,6 @@
 <% weekdays = %w[dim lun mar mer jeu ven sam] %>
 <h1>Enregistrements programmés</h1>
+<%= render "tv_recording_intents/reduced_padding_confirmation" %>
 <p><%= link_to "Voir toutes les programmations Kaffeine", tv_kaffeine_schedules_path %></p>
 
 <%= form_with url: tv_recording_intents_path, method: :get, class: "d-flex flex-wrap gap-2 align-items-end mb-3" do %>
