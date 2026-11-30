@@ -88,13 +88,19 @@
   <%= form.text_field :title, value: values['title'].presence || @episode.title, maxlength: 300, id: "episode-title-#{index}" %>
   <% if values['title'].blank? && @episode.title.blank? %><p class="small text-warning">Titre : à compléter.</p><% end %>
   </div>
-  <div class="encoder-field">
-  <%= form.label :original_title, 'Titre original', for: "episode-original-title-#{index}" %>
-  <%= form.text_field :original_title, value: values['original_title'], maxlength: 300, placeholder: 'À compléter si connu', id: "episode-original-title-#{index}" %>
-  <% if values['original_title'].blank? %><p class="small text-muted">Titre original non trouvé : tu peux le compléter ici.</p><% end %>
-  </div>
+  <% episode_title = values['title'].presence || @episode.title %>
+  <% duplicate_original = values['original_title'].present? &&
+                          episode_title.to_s.strip.casecmp?(values['original_title'].to_s.strip) &&
+                          EncoderProjects::PlannedLanguage.french_original?(proposal, series) %>
+  <% unless duplicate_original %>
+    <div class="encoder-field">
+      <%= form.label :original_title, 'Titre original', for: "episode-original-title-#{index}" %>
+      <%= form.text_field :original_title, value: values['original_title'], maxlength: 300, placeholder: 'À compléter si connu', id: "episode-original-title-#{index}" %>
+      <% if values['original_title'].blank? %><p class="small text-muted">Titre original non trouvé : tu peux le compléter ici.</p><% end %>
+    </div>
+  <% end %>
   <% countries = Country.where(id: values.fetch('country_ids', [])).pluck(:long_name) %>
-  <% complete_title = EncoderProjects::EpisodeTitles.display(values['title'].presence || @episode.title, values['original_title'], countries: countries) %>
+  <% complete_title = EncoderProjects::EpisodeTitles.display(episode_title, duplicate_original ? nil : values['original_title'], countries: countries) %>
   <p class="small">Nom proposé : <%= format('S%02d E%02d - %s', @episode.season, @episode.episode, complete_title) %></p>
   <div class="encoder-field">
   <%= form.label :language_version, 'Version linguistique prévue', for: "episode-language-#{index}" %>

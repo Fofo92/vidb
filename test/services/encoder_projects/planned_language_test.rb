@@ -20,6 +20,17 @@ class EncoderProjects::PlannedLanguageTest < ActiveSupport::TestCase
     assert_equal 'VF', selected(hint: 'VM', evidence: evidence)
   end
 
+  test 'verified French from an existing series proposal defaults to VF without a source hint' do
+    evidence = { 'status' => 'french', 'language' => 'fr', 'provider' => 'tmdb' }
+    proposal = { 'language_version' => 'IND', 'original_language_evidence' => evidence }
+
+    assert_equal 'VF', EncoderProjects::PlannedLanguage.call(proposal: proposal, project: {})
+    assert_equal 'VF', EncoderProjects::PlannedLanguage.call(proposal: proposal, project: { 'language_hint' => 'IND' })
+    assert_equal 'VMST', EncoderProjects::PlannedLanguage.call(
+      proposal: proposal, project: {}, submitted: { 'language_version' => 'VMST' }
+    )
+  end
+
   test 'conflicting or incomplete original language evidence does not discard available tracks' do
     assert_equal 'VMST', selected(evidence: { 'status' => 'french', 'language' => 'en', 'provider' => 'tmdb' })
     assert_equal 'VMST', selected(evidence: { 'status' => 'unknown' })

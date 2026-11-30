@@ -18,25 +18,25 @@ module EncoderProjects
 
     def self.suggested_version(proposal, project, series)
       hint = project['language_hint'].presence
-      return proposal['language_version'].presence || 'IND' if hint.blank? || hint == 'IND'
-      return hint unless %w[VM VMST VO VOST].include?(hint)
+      return hint if hint.present? && !%w[IND VM VMST VO VOST].include?(hint)
+      return 'VF' if french_original?(proposal, series)
 
-      french_original?(original_language(proposal, series)) ? 'VF' : hint
+      hint.presence_in(%w[VM VMST VO VOST]) || proposal['language_version'].presence || 'IND'
     end
     private_class_method :suggested_version
 
     def self.original_language(proposal, series)
-      evidence = proposal.dig('series_candidate', 'original_language_evidence')
+      evidence = proposal['original_language_evidence'] || proposal.dig('series_candidate', 'original_language_evidence')
       return evidence if evidence
 
       OriginalLanguage.call(series) if series
     end
     private_class_method :original_language
 
-    def self.french_original?(evidence)
+    def self.french_original?(proposal, series)
+      evidence = original_language(proposal, series)
       evidence.is_a?(Hash) && evidence['provider'] == 'tmdb' &&
         evidence['status'] == 'french' && evidence['language'] == 'fr'
     end
-    private_class_method :french_original?
   end
 end

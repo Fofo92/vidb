@@ -100,7 +100,9 @@ module EncoderProjects
     def tmdb_proposal(id, series, numbers)
       lookup = TmdbEpisodeLookup.new(client: tmdb, page: @numbering_page, links: @links, warnings: @warnings)
       lookup.call(id, series, numbers, reference: @explicit_episode) do |proposal, data|
-        proposal.merge(reference_ids(series, tmdb_references(data)))
+        series_data = data.reverse_merge('id' => id)
+        evidence = SeriesOriginalLanguage.new.evidence_for(series_data, year: series.year)
+        proposal.merge(reference_ids(series, tmdb_references(data))).merge('original_language_evidence' => evidence)
       end
     end
 
