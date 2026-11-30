@@ -45,9 +45,10 @@ module EncoderProjects
       UNKNOWN
     end
 
-    def evidence_for(data, year: nil)
+    def evidence_for(data, year: nil, allow_multilingual_french: false)
       language = data['original_language']
-      return UNKNOWN unless unambiguous?(data, language)
+      declared_french = allow_multilingual_french && language == 'fr'
+      return UNKNOWN unless declared_french || unambiguous?(data, language)
 
       { 'status' => language == 'fr' ? 'french' : 'foreign', 'language' => language,
         'provider' => 'tmdb', 'scope' => 'series', 'url' => "https://www.themoviedb.org/tv/#{data.fetch('id')}",

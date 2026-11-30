@@ -31,6 +31,16 @@ class EncoderProjects::PlannedLanguageTest < ActiveSupport::TestCase
     )
   end
 
+  test 'the episode form can use declared French even when the series lists other spoken languages' do
+    data = { 'id' => 72598, 'name' => 'Tandem', 'original_language' => 'fr',
+             'languages' => %w[en fr], 'spoken_languages' => [{ 'iso_639_1' => 'en' }, { 'iso_639_1' => 'fr' }] }
+    resolver = EncoderProjects::SeriesOriginalLanguage.new
+
+    assert_equal 'unknown', resolver.evidence_for(data).fetch('status')
+    evidence = resolver.evidence_for(data, allow_multilingual_french: true)
+    assert_equal 'VF', selected(hint: 'IND', evidence: evidence)
+  end
+
   test 'conflicting or incomplete original language evidence does not discard available tracks' do
     assert_equal 'VMST', selected(evidence: { 'status' => 'french', 'language' => 'en', 'provider' => 'tmdb' })
     assert_equal 'VMST', selected(evidence: { 'status' => 'unknown' })
