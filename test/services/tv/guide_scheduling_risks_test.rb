@@ -56,12 +56,12 @@ module Tv
       result = GuideSchedulingRisks.new(client: Client.new(entries)).call([@programme])
 
       assert_equal "conflict", result.fetch(:risks).fetch(@programme.id).fetch(:level)
-      assert_match(/18:50/, result.fetch(:risks).fetch(@programme.id).fetch(:message))
+      assert_match(/18:45–18:55/, result.fetch(:risks).fetch(@programme.id).fetch(:message))
     end
 
     test "does not overlap recordings ending exactly at the capture start" do
       entries = other_four.map do |entry|
-        entry.with(starts_at: Time.utc(2030, 1, 1, 17), duration_seconds: 3000)
+        entry.with(starts_at: Time.utc(2030, 1, 1, 17), duration_seconds: 2700)
       end
       result = GuideSchedulingRisks.new(client: Client.new(entries)).call([@programme])
 

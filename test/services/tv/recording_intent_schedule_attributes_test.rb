@@ -20,8 +20,8 @@ module Tv
         {
           name: "Le film",
           channel: "F3 Paris Ile-de-France",
-          starts_at: Time.utc(2030, 1, 1, 17, 50),
-          duration_seconds: 6600,
+          starts_at: Time.utc(2030, 1, 1, 17, 45),
+          duration_seconds: 7200,
           repeat: 0
         },
         attributes

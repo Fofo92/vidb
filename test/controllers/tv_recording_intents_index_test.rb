@@ -290,7 +290,7 @@ class TvRecordingIntentsIndexTest <
   end
 
   def assert_capture_details
-    assert_select("[data-capture-window]", text: /17:50\s+[–-]\s+19:10/)
+    assert_select("[data-capture-window]", text: /17:45\s+[–-]\s+19:15/)
   end
 
   def assert_cancellation_form(intent)

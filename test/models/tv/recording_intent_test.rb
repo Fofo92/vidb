@@ -51,13 +51,13 @@ module Tv
       assert_equal @programme_ends_at, intent.programme_ends_at
     end
 
-    test "defaults requested and effective padding to ten minutes" do
+    test "defaults requested and effective padding to fifteen minutes" do
       intent = build_intent
 
-      assert_equal 600, intent.requested_padding_before_seconds
-      assert_equal 600, intent.requested_padding_after_seconds
-      assert_equal 600, intent.effective_padding_before_seconds
-      assert_equal 600, intent.effective_padding_after_seconds
+      assert_equal 900, intent.requested_padding_before_seconds
+      assert_equal 900, intent.requested_padding_after_seconds
+      assert_equal 900, intent.effective_padding_before_seconds
+      assert_equal 900, intent.effective_padding_after_seconds
     end
 
     test "calculates its effective capture interval" do
