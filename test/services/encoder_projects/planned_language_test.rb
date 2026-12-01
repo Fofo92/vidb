@@ -37,13 +37,23 @@ class EncoderProjects::PlannedLanguageTest < ActiveSupport::TestCase
     resolver = EncoderProjects::SeriesOriginalLanguage.new
 
     assert_equal 'unknown', resolver.evidence_for(data).fetch('status')
-    evidence = resolver.evidence_for(data, allow_multilingual_french: true)
+    evidence = resolver.evidence_for(data, use_declared_original: true)
     assert_equal 'VF', selected(hint: 'IND', evidence: evidence)
   end
 
   test 'conflicting or incomplete original language evidence does not discard available tracks' do
     assert_equal 'VMST', selected(evidence: { 'status' => 'french', 'language' => 'en', 'provider' => 'tmdb' })
     assert_equal 'VMST', selected(evidence: { 'status' => 'unknown' })
+  end
+
+  test 'a verified foreign original defaults to VMST when the planned version is unknown' do
+    evidence = { 'status' => 'foreign', 'language' => 'en', 'provider' => 'tmdb' }
+    proposal = { 'language_version' => 'IND', 'original_language_evidence' => evidence }
+    service = EncoderProjects::PlannedLanguage
+
+    assert_equal 'VMST', service.call(proposal: proposal, project: {})
+    assert_equal 'VF', service.call(proposal: proposal, project: { 'language_hint' => 'VF' })
+    assert_equal 'VOST', service.call(proposal: proposal, project: {}, submitted: { 'language_version' => 'VOST' })
   end
 
   test 'the user reviewed form value is authoritative over the automatic proposal' do

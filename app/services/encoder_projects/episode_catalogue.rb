@@ -102,7 +102,7 @@ module EncoderProjects
       lookup.call(id, series, numbers, reference: @explicit_episode) do |proposal, data|
         series_data = data.reverse_merge('id' => id)
         evidence = SeriesOriginalLanguage.new.evidence_for(
-          series_data, year: series.year, allow_multilingual_french: true
+          series_data, year: series.year, use_declared_original: true
         )
         proposal.merge(reference_ids(series, tmdb_references(data))).merge('original_language_evidence' => evidence)
       end

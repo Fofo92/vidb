@@ -21,12 +21,17 @@ module EncoderProjects
       return hint if hint.present? && !%w[IND VM VMST VO VOST].include?(hint)
       return 'VF' if french_original?(proposal, series)
 
-      hint.presence_in(%w[VM VMST VO VOST]) || proposal['language_version'].presence || 'IND'
+      version = hint.presence_in(%w[VM VMST VO VOST]) || proposal['language_version'].presence
+      return version unless [nil, 'IND'].include?(version)
+
+      evidence = original_language(proposal, series)
+      evidence&.values_at('provider', 'status') == %w[tmdb foreign] ? 'VMST' : 'IND'
     end
     private_class_method :suggested_version
 
     def self.original_language(proposal, series)
-      evidence = proposal['original_language_evidence'] || proposal.dig('series_candidate', 'original_language_evidence')
+      evidence = proposal['original_language_evidence'] || proposal.dig('series_candidate',
+                                                                        'original_language_evidence')
       return evidence if evidence
 
       OriginalLanguage.call(series) if series
