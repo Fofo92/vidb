@@ -63,9 +63,17 @@
   <% (tmdb + other).each_with_index do |candidate, index| %>
     <section class="card my-2 encoder-proposal-card"><div class="card-body encoder-film-layout">
       <%= render 'encoder_projects/artwork', proposal: candidate %>
-      <div class="encoder-film-details">
+      <% version = @completion_record&.language_version&.short_name.presence || @scope.dig('project', 'language_hint') %>
+      <div class="encoder-film-details" data-controller="encoder-film-title"
+           data-encoder-film-title-version-value="<%= version %>" data-action="change->encoder-film-title#update">
         <h2 class="h5"><%= candidate['french_title'] %> · <%= candidate['year'] || 'Année à compléter' %> · Film</h2>
-        <% if candidate['original_title'].present? %><p>Titre original : <%= candidate['original_title'] %></p><% end %>
+        <% if candidate['original_title'].present? %>
+          <% french_work = candidate['original_language'].to_s.casecmp?('fr') %>
+          <% identical_title = french_work && candidate['original_title'].strip.casecmp?(candidate['french_title'].to_s.strip) %>
+          <p <% if identical_title %>data-encoder-film-title-target="duplicate"<%= " hidden" if version == "VF" %><% end %>>
+            Titre original : <%= candidate['original_title'] %>
+          </p>
+        <% end %>
         <% if candidate['abstract_notice'].present? %><p class="small text-muted"><%= candidate['abstract_notice'] %></p><% end %>
         <div class="small encoder-proposal-sources">
           <% if candidate['abstract'].present? && candidate.dig('abstract_source', 'provider').present? %>

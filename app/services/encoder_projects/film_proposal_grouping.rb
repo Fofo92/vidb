@@ -32,7 +32,7 @@ module EncoderProjects
     end
 
     def combined(wiki, movie)
-      wiki.merge(movie.slice('tmdb_genres'),
+      wiki.merge(movie.slice('tmdb_genres', 'original_language'),
                  'additional_sources' => [movie.fetch('source')],
                  'poster_path' => movie['poster_path'], 'poster_source' => movie['source'])
     end
