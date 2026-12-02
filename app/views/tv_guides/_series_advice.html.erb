@@ -1,0 +1,8 @@
+<% hidden = series.tv_acquisition_advice_hidden? %>
+<%= button_to(hidden ? "Rétablir les suggestions pour cette série" : "Masquer les suggestions pour cette série",
+              tv_series_advice_path, method: :patch,
+              params: { series_id: series.id, hidden: (hidden ? "0" : "1"), date: @date.iso8601,
+                        guide_source_id: @guide_source.id, zoom: @minute_height,
+                        all_channels: (@show_all_channels ? "1" : nil) },
+              class: "btn btn-sm btn-outline-secondary",
+              data: { tv_guide_context_action: true }) %>

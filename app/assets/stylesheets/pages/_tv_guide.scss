@@ -320,6 +320,21 @@
   pointer-events: none;
 }
 
+.tv-guide-programme .tv-guide-scheduled-duplicate-badge {
+  position: absolute;
+  bottom: 0.18rem;
+  left: 1.15rem;
+  max-width: 4.35rem;
+  overflow: hidden;
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tv-guide-programme--single-line .tv-guide-scheduled-duplicate-badge {
+  position: static;
+}
+
 .tv-guide-programme--single-line .tv-guide-previous-recording {
   flex: 0 0 auto;
 }

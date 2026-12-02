@@ -34,6 +34,7 @@ class TvGuidesController < ApplicationController
       @programmes_by_channel.values.flatten
     )
     @acquired_episodes = Tv::AcquiredEpisodes.new.call(@programmes_by_channel.values.flatten)
+    @acquisition_series = Tv::GuideAcquisitionSeries.new.call(@acquired_episodes)
     @scheduled_duplicates = Tv::ScheduledEpisodeDuplicates.new.call(
       @programmes_by_channel.values.flatten
     )

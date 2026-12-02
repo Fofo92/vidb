@@ -276,7 +276,13 @@
                   <% acquired = @acquired_episodes[programme.id] %>
                   <% scheduled_duplicate = @scheduled_duplicates[programme.id] %>
                   <% acquisition_tone = tv_guide_acquisition_tone(acquired: acquired, previous: previous_intent) %>
-                  <% acquisition_tone = nil if acquisition_tone == "recommended" && recording_intent&.status_cancelled? %>
+                  <% advice_series = programme.ended? ? nil : @acquisition_series[programme.id] %>
+                  <% series_advice_hidden = advice_series&.tv_acquisition_advice_hidden? %>
+                  <% series_advice_action = advice_series && (series_advice_hidden || %w[recommended unnecessary].include?(acquisition_tone)) %>
+                  <% if (series_advice_hidden && %w[recommended unnecessary].include?(acquisition_tone)) ||
+                        (acquisition_tone == "recommended" && recording_intent&.status_cancelled?) %>
+                    <% acquisition_tone = nil %>
+                  <% end %>
                   <% recording_form_id = "tv-guide-recording-#{programme.id}" %>
                   <% top_pixels =
                       @timeline_projection.position_for(item.start_minute) %>
@@ -327,6 +333,13 @@
                     <strong data-tv-guide-title>
                       <%= tv_programme_label(programme) %>
                     </strong>
+
+                    <% if scheduled_duplicate && !recording_selected %>
+                      <span class="tv-guide-previous-recording tv-guide-scheduled-duplicate-badge"
+                            data-tv-guide-scheduled-duplicate>
+                        Déjà programmé
+                      </span>
+                    <% end %>
 
                     <% if acquisition_tone %>
                       <span class="tv-guide-acquisition-dot" data-tv-guide-acquisition-dot
@@ -446,7 +459,7 @@
                       <% if recording_selected %>
                         <%= button_tag "Annuler la sélection", type: "submit", form: recording_form_id,
                                        class: "btn btn-sm btn-outline-danger", data: { tv_guide_context_action: true } %>
-                      <% elsif acquisition_tone == "recommended" %>
+                      <% elsif acquisition_tone == "recommended" && !series_advice_action %>
                         <%= button_to "Masquer la suggestion pour cette diffusion",
                                       dismiss_advice_tv_recording_intents_path,
                                       params: { broadcast_observation_id: programme.id, date: @date.iso8601,
@@ -454,6 +467,9 @@
                                                 all_channels: (@show_all_channels ? "1" : nil) },
                                       class: "btn btn-sm btn-outline-secondary",
                                       data: { tv_guide_context_action: true } %>
+                      <% end %>
+                      <% if series_advice_action %>
+                        <%= render "series_advice", series: advice_series %>
                       <% end %>
                       <% if acquisition_tone %>
                         <div data-tv-guide-acquisition-advice><%= tv_guide_acquisition_advice(acquisition_tone) %></div>
@@ -466,12 +482,6 @@
                     <% elsif previous_intent %>
                       <span class="tv-guide-previous-recording" data-tv-guide-previous-recording>
                         Déjà enregistré (vérifié)
-                      </span>
-                    <% end %>
-
-                    <% if scheduled_duplicate %>
-                      <span class="tv-guide-previous-recording" data-tv-guide-scheduled-duplicate>
-                        Déjà programmé
                       </span>
                     <% end %>
 

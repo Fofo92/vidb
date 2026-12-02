@@ -49,6 +49,7 @@ Rails.application.routes.draw do
   resources :genders, except: :show
   resources :language_versions, except: :show
   resource :tv_guide, only: :show
+  resource :tv_series_advice, only: :update, controller: 'tv_series_advice'
   resource :tv_guide_scheduling_risks, only: :create
   resource :tv_channel_preferences, only: %i[edit update]
   resources :tv_kaffeine_schedules, only: :index
