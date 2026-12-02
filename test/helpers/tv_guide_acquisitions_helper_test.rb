@@ -3,8 +3,8 @@ require 'test_helper'
 class TvGuideAcquisitionsHelperTest < ActiveSupport::TestCase
   include TvGuideAcquisitionsHelper
 
-  def tone(kind = nil, previous: nil)
-    acquired = Struct.new(:kind).new(kind) if kind
+  def tone(kind = nil, previous: nil, catalogue_status: nil)
+    acquired = Tv::EpisodeAcquisition.new(kind: kind, catalogue_status: catalogue_status) if kind
     tv_guide_acquisition_tone(acquired: acquired, previous: previous)
   end
 
@@ -12,6 +12,11 @@ class TvGuideAcquisitionsHelperTest < ActiveSupport::TestCase
     assert_equal 'recommended', tone('reencode')
     assert_nil tone
     %w[history recorded].each { |kind| assert_equal 'review', tone(kind) }
+  end
+
+  test 'catalogue entries without copies distinguish seen and unseen works' do
+    assert_equal 'catalogue_seen', tone('recorded', catalogue_status: 'catalogue_seen')
+    assert_equal 'catalogue_unseen', tone('catalogue', catalogue_status: 'catalogue_unseen')
   end
 
   test 'orange covers encoded copies and existing sources including quarantine' do

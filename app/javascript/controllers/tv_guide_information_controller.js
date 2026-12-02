@@ -56,6 +56,19 @@ export default class extends Controller {
     this.panel.focus({ preventScroll: true })
   }
 
+  openActions(event) {
+    const programme = event.target.closest?.("[data-tv-guide-programme]")
+    const selector = "[data-tv-guide-context-action]"
+    const action = programme?.querySelector(selector) ||
+      (this.programme === programme && this.panel?.querySelector(selector))
+    const trigger = programme?.querySelector("[data-tv-guide-information]")
+    if (!action || !trigger) return
+
+    event.preventDefault()
+    this.show(trigger, true)
+    action.focus({ preventScroll: true })
+  }
+
   findTrigger(target) {
     const trigger = target.closest?.("[data-tv-guide-information], [data-tv-guide-refresh-alert]")
     return trigger && this.element.contains(trigger) ? trigger : null

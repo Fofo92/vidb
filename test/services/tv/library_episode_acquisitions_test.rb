@@ -1,7 +1,7 @@
 require 'test_helper'
 
 class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
-  Asset = Struct.new(:status, :broadcast_part_number, :condition) do
+  Asset = Struct.new(:status, :broadcast_part_number, :condition, :language_version) do
     def effective_condition
       condition || {}
     end
@@ -10,10 +10,10 @@ class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
       status == 'present'
     end
   end
-  Episode = Struct.new(:id, :video_assets, :broadcast_part_count, :is_recorded)
+  Episode = Struct.new(:id, :video_assets, :broadcast_part_count, :is_recorded, :is_seen)
 
-  def evidence(assets, parts: 1, recorded: false, project_state: :associated)
-    record = Episode.new(42, assets, parts, recorded)
+  def evidence(assets, parts: 1, recorded: false, project_state: :associated, seen: false)
+    record = Episode.new(42, assets, parts, recorded, seen)
     candidates = Object.new
     candidates.define_singleton_method(:call) { |_| { 7 => record } }
     projects = Object.new
@@ -34,6 +34,17 @@ class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
       assert_equal 'replace_copy', evidence([bad], recorded: true).kind
       assert_equal 'available', evidence([bad, good], recorded: true).kind
     end
+  end
+
+  test 'a partial VMST still recommends recapture when the only alternative is VF' do
+    version = Struct.new(:short_name)
+    partial = Asset.new('present', nil, { 'integrality' => 'complete', 'vmst_partial' => true }, version.new('VMST'))
+    french = Asset.new('present', nil, {}, version.new('VF'))
+    full = Asset.new('present', nil, { 'integrality' => 'complete' }, version.new('VMST'))
+
+    assert_equal 'replace_copy', evidence([partial, french]).kind
+    assert_match 'VMST partielle', evidence([partial, french]).label
+    assert_equal 'available', evidence([partial, french, full]).kind
   end
 
   test 'a damaged second part cannot complete an otherwise healthy multipart copy' do
@@ -66,8 +77,8 @@ class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
 
   test 'legacy recording flags are distinguished from present copies' do
     assert_equal 'recorded', evidence([], recorded: true).kind
-    assert_nil evidence([], recorded: false)
-    assert_nil evidence([], recorded: nil)
+    assert_equal 'catalogue_unseen', evidence([], recorded: false).catalogue_status
+    assert_equal 'catalogue_seen', evidence([], recorded: nil, seen: true).catalogue_status
   end
   test 'available copies without projects are candidates for reencoding regardless of audio or subtitles' do
     result = evidence([Asset.new('present', nil)], project_state: :absent)

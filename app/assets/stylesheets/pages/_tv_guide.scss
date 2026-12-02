@@ -736,6 +736,8 @@
 [data-tv-guide-acquisition-tone="recommended"] { --tv-acquisition-color: #65c67a; }
 [data-tv-guide-acquisition-tone="unnecessary"] { --tv-acquisition-color: #ffb347; }
 [data-tv-guide-acquisition-tone="review"] { --tv-acquisition-color: #64748b; }
+[data-tv-guide-acquisition-tone="catalogue_seen"] { --tv-acquisition-color: #ffdf00; }
+[data-tv-guide-acquisition-tone="catalogue_unseen"] { --tv-acquisition-color: #9cdb32; }
 
 .tv-guide-acquisition-dot,
 .tv-guide-acquisition-legend span::before {

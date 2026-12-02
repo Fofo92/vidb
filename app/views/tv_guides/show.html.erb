@@ -113,6 +113,8 @@
     <span data-tv-guide-acquisition-tone="recommended">Vert : ancienne copie à remplacer</span>
     <span data-tv-guide-acquisition-tone="unnecessary">Orange : nouvelle capture non nécessaire</span>
     <span data-tv-guide-acquisition-tone="review">Gris : acquisition à vérifier</span>
+    <span data-tv-guide-acquisition-tone="catalogue_seen">Jaune vif : fiche sans copie, visionnée</span>
+    <span data-tv-guide-acquisition-tone="catalogue_unseen">Vert pomme : fiche sans copie, non visionnée</span>
   </div>
 
   <% if @last_guide_check_at && @last_guide_check_at < 36.hours.ago %>
@@ -170,7 +172,8 @@
           click->tv-guide-information#toggle
           keydown.enter->tv-guide-information#toggle
           keydown.space->tv-guide-information#toggle
-          keydown.esc->tv-guide-information#dismiss">
+          keydown.esc->tv-guide-information#dismiss
+          contextmenu->tv-guide-information#openActions">
         <div
           class="tv-guide-grid"
           data-tv-guide-grid
@@ -273,6 +276,8 @@
                   <% acquired = @acquired_episodes[programme.id] %>
                   <% scheduled_duplicate = @scheduled_duplicates[programme.id] %>
                   <% acquisition_tone = tv_guide_acquisition_tone(acquired: acquired, previous: previous_intent) %>
+                  <% acquisition_tone = nil if acquisition_tone == "recommended" && recording_intent&.status_cancelled? %>
+                  <% recording_form_id = "tv-guide-recording-#{programme.id}" %>
                   <% top_pixels =
                       @timeline_projection.position_for(item.start_minute) %>
                   <% height_pixels =
@@ -438,10 +443,22 @@
                     ) %>
 
                     <div data-tv-guide-secondary>
+                      <% if recording_selected %>
+                        <%= button_tag "Annuler la sélection", type: "submit", form: recording_form_id,
+                                       class: "btn btn-sm btn-outline-danger", data: { tv_guide_context_action: true } %>
+                      <% elsif acquisition_tone == "recommended" %>
+                        <%= button_to "Masquer la suggestion pour cette diffusion",
+                                      dismiss_advice_tv_recording_intents_path,
+                                      params: { broadcast_observation_id: programme.id, date: @date.iso8601,
+                                                guide_source_id: @guide_source.id, zoom: @minute_height,
+                                                all_channels: (@show_all_channels ? "1" : nil) },
+                                      class: "btn btn-sm btn-outline-secondary",
+                                      data: { tv_guide_context_action: true } %>
+                      <% end %>
                       <% if acquisition_tone %>
                         <div data-tv-guide-acquisition-advice><%= tv_guide_acquisition_advice(acquisition_tone) %></div>
                       <% end %>
-                    <% if acquired %>
+                    <% if acquired && acquired.kind != "catalogue" %>
                       <span class="tv-guide-previous-recording" data-tv-guide-acquired-episode
                             data-tv-guide-acquisition-kind="<%= acquired.kind %>">
                         <%= acquired.label %>
@@ -514,7 +531,7 @@
                     <%= form_with(
                       url: recording_url,
                       method: recording_method,
-                      html: { class: "tv-guide-recording-form" }
+                      html: { class: "tv-guide-recording-form", id: recording_form_id }
                     ) do %>
                       <%= hidden_field_tag(
                         :broadcast_observation_id,

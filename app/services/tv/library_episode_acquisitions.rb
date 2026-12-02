@@ -23,6 +23,7 @@ module Tv
                            'vérifie avant de conclure.'],
       'history' => ['Déjà acquis — indisponible',
                     'L’acquisition est conservée dans vidb, mais aucune copie complète n’est actuellement disponible.'],
+      'catalogue' => ['Fiche vidb sans copie', 'Aucune copie n’est disponible pour cette fiche.'],
       'recorded' => ['Déjà enregistré — catalogue',
                      'La fiche vidb est marquée enregistrée ; la disponibilité du fichier reste à vérifier.']
     }.freeze
@@ -30,11 +31,37 @@ module Tv
     private
 
     def evidence(record)
-      kind = acquisition_kind(record, record.video_assets.to_a)
+      assets = record.video_assets.to_a
+      return partial_vmst_evidence(record) if partial_vmst_without_replacement?(record, assets)
+
+      catalogue_status = catalogue_status(record, assets)
+      kind = acquisition_kind(record, assets) || ('catalogue' if catalogue_status)
       return unless kind
 
       label, description = EVIDENCE.fetch(kind)
-      EpisodeAcquisition.new(kind: kind, label: label, description: description, record_id: record.id, paths: [])
+      EpisodeAcquisition.new(kind: kind, label: label, description: description, record_id: record.id,
+                             paths: [], catalogue_status: catalogue_status)
+    end
+
+    def partial_vmst_evidence(record)
+      EpisodeAcquisition.new(
+        kind: 'replace_copy', label: 'À reprogrammer — VMST partielle', record_id: record.id, paths: [],
+        description: 'Une portion est en VF seule. Aucune couverture VMST complète et disponible n’est connue.'
+      )
+    end
+
+    def partial_vmst_without_replacement?(record, assets)
+      partial, other = assets.partition { |asset| asset.effective_condition['vmst_partial'] == true }
+      return false if partial.none? { |asset| %w[present missing].include?(asset.status) }
+
+      vmst = other.select { |asset| asset.language_version&.short_name == 'VMST' && !defective?(asset) }
+      !complete?(vmst, record)
+    end
+
+    def catalogue_status(record, assets)
+      return if assets.any?(&:status_present?)
+
+      record.is_seen == true ? 'catalogue_seen' : 'catalogue_unseen'
     end
 
     def available_kind(record, assets)

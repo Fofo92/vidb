@@ -25,6 +25,18 @@ class TvRecordingIntentsController < ApplicationController
     redirect_to_unscheduled_intent(e)
   end
 
+  def dismiss_advice
+    observation = Tv::BroadcastObservation.find(params.require(:broadcast_observation_id))
+    intent = Tv::RecordingIntent.find_or_create_by!(broadcast_observation: observation) do |entry|
+      entry.status = :cancelled
+    end
+    if intent.status_selected?
+      return redirect_to tv_guide_path(guide_params), alert: "Cette diffusion est sélectionnée. Annule sa sélection."
+    end
+
+    redirect_to tv_guide_path(guide_params), notice: "Suggestion masquée pour cette diffusion."
+  end
+
   def destroy
     intent = Tv::RecordingIntent.find(params[:id])
     cancel_intent(intent)
