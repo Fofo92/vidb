@@ -30,14 +30,11 @@ class TvGuidesController < ApplicationController
 
   def load_programmes
     @programmes_by_channel = programmes_by_channel
-    @previous_recordings = Tv::PreviouslyRecordedEpisodes.new.call(
-      @programmes_by_channel.values.flatten
-    )
-    @acquired_episodes = Tv::AcquiredEpisodes.new.call(@programmes_by_channel.values.flatten)
-    @acquisition_series = Tv::GuideAcquisitionSeries.new.call(@acquired_episodes)
-    @scheduled_duplicates = Tv::ScheduledEpisodeDuplicates.new.call(
-      @programmes_by_channel.values.flatten
-    )
+    programmes = @programmes_by_channel.values.flatten
+    @previous_recordings = Tv::PreviouslyRecordedEpisodes.new.call(programmes)
+    @acquired_episodes = Tv::AcquiredEpisodes.new.call(programmes)
+    @acquisition_series = Tv::GuideAcquisitionSeries.new.call(@acquired_episodes, programmes: programmes)
+    @scheduled_duplicates = Tv::ScheduledEpisodeDuplicates.new.call(programmes)
     @selection_alerts = selection_alerts
   end
 
