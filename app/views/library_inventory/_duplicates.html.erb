@@ -69,7 +69,9 @@
               <td class="small text-break"><%= entry.fetch(:path) %></td>
               <td>—</td>
               <td class="small text-end"><%= number_to_human_size(entry[:size]) if entry[:size] %></td>
-              <td colspan="2" class="small">Fichier à examiner</td>
+              <td colspan="2">
+                <%= render 'library_inventory/attach_unreferenced_copy', record: group[:records].first, entry: entry %>
+              </td>
             </tr>
           <% end %>
         </tbody>

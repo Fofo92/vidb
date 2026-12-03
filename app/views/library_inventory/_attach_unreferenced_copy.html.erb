@@ -1,0 +1,11 @@
+<%= form_with url: attach_copy_library_inventory_path, class: 'd-flex flex-wrap gap-1',
+              data: { turbo_frame: '_top' } do |form| %>
+  <%= hidden_field_tag :record_id, record.id, id: nil %>
+  <%= hidden_field_tag :path, entry.fetch(:path), id: nil %>
+  <%= select_tag :language_version_id,
+                 options_from_collection_for_select(LanguageVersion.order(:short_name), :id, :short_name),
+                 include_blank: 'Version…', required: true, id: nil,
+                 aria: { label: "Version de #{File.basename(entry.fetch(:path))}" },
+                 class: 'form-select form-select-sm w-auto' %>
+  <%= form.submit "Rattacher à la fiche #{record.id}", class: 'btn btn-sm btn-outline-primary' %>
+<% end %>
