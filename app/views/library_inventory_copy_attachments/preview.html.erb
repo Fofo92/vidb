@@ -1,0 +1,41 @@
+<h1 class="h4">Rattacher les copies sélectionnées</h1>
+
+<% if @attached_count %>
+  <p role="status"><%= @attached_count %> copie(s) rattachée(s).</p>
+<% end %>
+
+<% @errors.each do |path, message| %>
+  <p class="text-danger" role="alert"><%= [path, message].compact.join(' — ') %></p>
+<% end %>
+
+<% if @rows.any? %>
+  <%= form_with url: attach_copies_library_inventory_path, data: { turbo: false } do |form| %>
+    <%= hidden_field_tag :q, params[:q] %>
+    <%= hidden_field_tag :page, params[:page] %>
+    <table class="table align-middle">
+      <thead><tr><th>Fichier</th><th>Fiche proposée</th><th>Version</th></tr></thead>
+      <tbody>
+        <% @rows.each do |row| %>
+          <% record = row.fetch(:record) %>
+          <tr>
+            <td class="text-break"><%= row.fetch(:path) %> · <%= number_to_human_size(row.fetch(:size)) %></td>
+            <td><%= link_to "#{record.complete_title} (n° #{record.id})", record_path(record) %></td>
+            <td>
+              <%= hidden_field_tag 'attachments[][confirmation]', row.fetch(:confirmation), id: nil %>
+              <%= select_tag 'attachments[][language_version_id]',
+                             options_from_collection_for_select(@versions, :id, :short_name),
+                             include_blank: 'Choisir…', required: true, id: nil,
+                             aria: { label: "Version de #{File.basename(row.fetch(:path))}" },
+                             class: 'form-select form-select-sm' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%= form.submit "Confirmer le rattachement (#{@rows.size})", class: 'btn btn-primary' %>
+  <% end %>
+<% elsif @attached_count.nil? && @errors.empty? %>
+  <p>Aucun fichier non référencé sélectionné.</p>
+<% end %>
+
+<%= link_to 'Retour à Inventaire et doublons', library_inventory_path(q: params[:q], page: params[:page]) %>

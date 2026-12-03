@@ -22,6 +22,14 @@
       <%= form.submit 'Examiner la sélection avant mise à la corbeille', class: 'btn btn-sm btn-outline-danger' %>
     <% end %>
   <% end %>
+  <% if @duplicates.any? { |group| group.fetch(:unreferenced, []).any? } %>
+    <%= form_with url: preview_attachments_library_inventory_path, id: 'inventory-attachment-selection',
+                  class: 'mb-2', data: { turbo_frame: '_top' } do |form| %>
+      <%= hidden_field_tag :q, @query %>
+      <%= hidden_field_tag :page, @page %>
+      <%= form.submit 'Examiner les rattachements', class: 'btn btn-sm btn-outline-primary' %>
+    <% end %>
+  <% end %>
   <div class="table-responsive">
     <table class="table table-sm align-middle">
       <thead>
@@ -69,8 +77,13 @@
               <td class="small text-break"><%= entry.fetch(:path) %></td>
               <td>—</td>
               <td class="small text-end"><%= number_to_human_size(entry[:size]) if entry[:size] %></td>
-              <td colspan="2">
+              <td>
                 <%= render 'library_inventory/attach_unreferenced_copy', record: group[:records].first, entry: entry %>
+              </td>
+              <td class="text-center">
+                <%= check_box_tag 'paths[]', entry.fetch(:path), false, id: nil, form: 'inventory-attachment-selection',
+                                  class: 'form-check-input',
+                                  aria: { label: "Sélectionner #{File.basename(entry.fetch(:path))} pour rattachement" } %>
               </td>
             </tr>
           <% end %>

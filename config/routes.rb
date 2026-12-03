@@ -25,6 +25,8 @@ Rails.application.routes.draw do
     post :refresh
     post :preview_removals
     post :attach_copy, to: 'library_inventory_copy_attachments#create'
+    post :preview_attachments, to: 'library_inventory_copy_attachments#preview'
+    post :attach_copies, to: 'library_inventory_copy_attachments#create_batch'
     post :remove_copies
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
