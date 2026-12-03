@@ -100,7 +100,8 @@ module ReconciliationWorkbench
       return false unless %w[episode standalone_video].include?(record.record_kind) && !record.has_children?
       return false unless record.hierarchy_placement_status == :consistent
 
-      entry[:status] == 'exact' || (entry[:status] == 'episode_candidate' && entry[:title_evidence] == 'title_match')
+      %w[exact convention].include?(entry[:status]) ||
+        (entry[:status] == 'episode_candidate' && entry[:title_evidence] == 'title_match')
     end
 
     def disk_case(source, entry, record)
