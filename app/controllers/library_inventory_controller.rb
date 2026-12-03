@@ -67,6 +67,7 @@ class LibraryInventoryController < ApplicationController
     @issues = VideoAssets::InventoryReview.new(snapshot: @snapshot,
                                                assets: assets.reject(&:status_deleted?)).call
     @duplicates = RecordDuplicateReview.new(assets: assets).call + disk_duplicate_groups(assets)
+    @duplicates.concat(VideoAssets::UnreferencedDuplicateReview.new(snapshot: @snapshot, assets: assets).call)
     filter_results
   end
 

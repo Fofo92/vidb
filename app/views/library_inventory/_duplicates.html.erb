@@ -12,7 +12,7 @@
     </p>
   <% end %>
   <h2 class="h5 mt-4">Doublons à vérifier — <%= @duplicate_count %> groupes</h2>
-  <p class="small">Fiches de même identité probable ou copies présentes au même emplacement dans une œuvre.</p>
+  <p class="small">Fiches de même identité probable, copies d’une œuvre et fichiers homonymes non référencés.</p>
   <%= render 'library_inventory/bulk_removals' if @removals %>
   <% if @duplicates.any? %>
     <%= form_with url: preview_removals_library_inventory_path, id: 'inventory-copy-selection',
@@ -33,6 +33,7 @@
         </tr>
       </thead>
       <% @duplicates.each_with_index do |group, index| %>
+        <% unreferenced = group.fetch(:unreferenced, []) %>
         <% rows = group[:records].flat_map do |record|
              copies = group[:copies].fetch(record.id).reject(&:status_deleted?)
              (copies.presence || [nil]).each_with_index.map { |asset, i| [record, asset, i.zero?, [copies.size, 1].max] }
@@ -41,7 +42,7 @@
           <% rows.each_with_index do |(record, asset, first_copy, copy_count), row_index| %>
             <tr <% unless row_index.zero? %>style="border-top: 1px solid var(--bs-secondary-border-subtle, #c5c9ce)"<% end %>>
               <% if row_index.zero? %>
-                <td class="small text-nowrap pe-2" rowspan="<%= rows.size %>">
+                <td class="small text-nowrap pe-2" rowspan="<%= rows.size + unreferenced.size %>">
                   <%= group[:disk] ? 'Disque' : 'Fiches' %> · <%= (@page - 1) * 30 + index + 1 %>
                 </td>
               <% end %>
@@ -60,6 +61,15 @@
                                     aria: { label: "Sélectionner #{File.basename(asset.last_known_path)}" } %>
                 <% end %>
               </td>
+            </tr>
+          <% end %>
+          <% unreferenced.each do |entry| %>
+            <tr data-unreferenced-duplicate class="table-warning">
+              <td colspan="2" class="small">Non référencé</td>
+              <td class="small text-break"><%= entry.fetch(:path) %></td>
+              <td>—</td>
+              <td class="small text-end"><%= number_to_human_size(entry[:size]) if entry[:size] %></td>
+              <td colspan="2" class="small">Fichier à examiner</td>
             </tr>
           <% end %>
         </tbody>
