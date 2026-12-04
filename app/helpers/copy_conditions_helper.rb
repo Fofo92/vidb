@@ -20,6 +20,25 @@ module CopyConditionsHelper
     lines
   end
 
+  def inventory_copy_condition_badges(path:, asset: nil)
+    markers = VideoAssets::LegacyConditionMarkers.call(path)
+    details = asset ? asset.effective_condition : {}
+    name = File.basename(path, File.extname(path))
+    badges = []
+    badges << ['Incomplète', 'danger'] if incomplete_marker?(name, markers) || details['integrality'] == 'incomplete'
+    damage = [details['damage'], markers['damage']]
+    badges << degraded_badge(damage) if damage.intersect?(%w[light severe])
+    badges
+  end
+
+  def incomplete_marker?(name, markers)
+    markers['integrality'] == 'incomplete' || name.match?(/_incomplet\z/i) || name.match?(/\(i\s*-\s*[^()]+\)/)
+  end
+
+  def degraded_badge(damage)
+    [damage.include?('severe') ? 'Dégradée (sévère)' : 'Dégradée (légère)', 'warning']
+  end
+
   def retained_duration_label(seconds)
     minutes, remainder = seconds.divmod(60)
     remainder.zero? ? "#{minutes} min" : "#{minutes} min #{remainder} s"

@@ -74,7 +74,10 @@
           <% unreferenced.each do |entry| %>
             <tr data-unreferenced-duplicate class="table-warning">
               <td colspan="2" class="small">Non référencé</td>
-              <td class="small text-break"><%= entry.fetch(:path) %></td>
+              <td class="small text-break">
+                <%= entry.fetch(:path) %>
+                <%= render 'library_inventory/copy_condition_badges', path: entry.fetch(:path), asset: nil %>
+              </td>
               <td>—</td>
               <td class="small text-end"><%= number_to_human_size(entry[:size]) if entry[:size] %></td>
               <td>
