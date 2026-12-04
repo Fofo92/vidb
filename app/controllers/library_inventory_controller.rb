@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class LibraryInventoryController < ApplicationController
+  include LibraryInventoryUnreferencedRemovals
+
   before_action :load_inventory, only: %i[show preview_removals]
 
   def show; end
@@ -10,15 +12,18 @@ class LibraryInventoryController < ApplicationController
     assets = @duplicates.flat_map { |group| group[:copies].values.flatten }.uniq(&:id)
     @removals = assets.select { |asset| ids.include?(asset.id) && asset.status_present? }
                       .map { |asset| removal_result(asset) { removal(asset).confirmation } }
+    @removals.concat(preview_unreferenced_removals)
     render_inventory
   end
 
   def remove_copies
     confirmations = params.permit(confirmations: {})[:confirmations].to_h
-    @requested_count = confirmations.size
+    unreferenced = params.permit(unreferenced_confirmations: []).fetch(:unreferenced_confirmations, [])
+    @requested_count = confirmations.size + unreferenced.size
     @removals = VideoAsset.where(id: confirmations.keys).map do |asset|
       removal_result(asset) { removal(asset).call(confirmations[asset.id.to_s]) }
     end
+    @removals.concat(unreferenced.map { |token| remove_unreferenced(token) })
     redirect_after_removals
   end
 

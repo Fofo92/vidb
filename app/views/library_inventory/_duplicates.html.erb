@@ -16,18 +16,15 @@
   <%= render 'library_inventory/bulk_removals' if @removals %>
   <% if @duplicates.any? %>
     <%= form_with url: preview_removals_library_inventory_path, id: 'inventory-copy-selection',
-                  class: 'mb-2', data: { turbo_frame: 'inventory_duplicates' } do |form| %>
+                  class: 'mb-2', authenticity_token: form_authenticity_token,
+                  data: { turbo_frame: '_top' } do |form| %>
       <%= hidden_field_tag :q, @query %>
       <%= hidden_field_tag :page, @page %>
       <%= form.submit 'Examiner la sélection avant mise à la corbeille', class: 'btn btn-sm btn-outline-danger' %>
-    <% end %>
-  <% end %>
-  <% if @duplicates.any? { |group| group.fetch(:unreferenced, []).any? } %>
-    <%= form_with url: preview_attachments_library_inventory_path, id: 'inventory-attachment-selection',
-                  class: 'mb-2', data: { turbo_frame: '_top' } do |form| %>
-      <%= hidden_field_tag :q, @query %>
-      <%= hidden_field_tag :page, @page %>
-      <%= form.submit 'Examiner les rattachements', class: 'btn btn-sm btn-outline-primary' %>
+      <% if @duplicates.any? { |group| group.fetch(:unreferenced, []).any? } %>
+        <%= form.submit 'Examiner les rattachements', formaction: preview_attachments_library_inventory_path,
+                        class: 'btn btn-sm btn-outline-primary' %>
+      <% end %>
     <% end %>
   <% end %>
   <div class="table-responsive">
@@ -84,9 +81,9 @@
                 <%= render 'library_inventory/attach_unreferenced_copy', record: group[:records].first, entry: entry %>
               </td>
               <td class="text-center">
-                <%= check_box_tag 'paths[]', entry.fetch(:path), false, id: nil, form: 'inventory-attachment-selection',
+                <%= check_box_tag 'paths[]', entry.fetch(:path), false, id: nil, form: 'inventory-copy-selection',
                                   class: 'form-check-input',
-                                  aria: { label: "Sélectionner #{File.basename(entry.fetch(:path))} pour rattachement" } %>
+                                  aria: { label: "Sélectionner #{File.basename(entry.fetch(:path))}" } %>
               </td>
             </tr>
           <% end %>
