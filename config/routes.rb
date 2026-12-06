@@ -19,6 +19,8 @@ Rails.application.routes.draw do
   post "encoder_projects/catalogue", to: "encoder_projects/catalogue#create"
   devise_for :users
   root to: "pages#home"
+  get "a-regarder", to: "watchlist#index", as: :watchlist
+  get "a-regarder/copies/:id", to: "watchlist_copies#show", as: :watchlist_copy
   get "credits", to: "pages#credits", as: :credits
   resources :copy_retirements, only: %i[new create]
   resource :library_inventory, only: :show, controller: 'library_inventory' do

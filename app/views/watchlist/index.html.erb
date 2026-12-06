@@ -1,0 +1,28 @@
+<section class="container-fluid py-2" aria-labelledby="watchlist-title">
+  <h1 class="h4" id="watchlist-title">À regarder</h1>
+  <%= form_with url: watchlist_path, method: :get, class: "d-flex flex-wrap gap-2 align-items-end mb-3" do |form| %>
+    <div>
+      <%= form.label :kind, "Type", class: "form-label small mb-0" %>
+      <%= form.select :kind, options_for_select([["Films et séries", ""], ["Films", "film"], ["Séries", "series"]], @filters[:kind]), {}, class: "form-select form-select-sm" %>
+    </div>
+    <div>
+      <%= form.label :gender_id, "Genre", class: "form-label small mb-0" %>
+      <%= form.select :gender_id, options_from_collection_for_select(@genders, :id, :name, @filters[:gender_id]), { include_blank: "Tous les genres" }, class: "form-select form-select-sm" %>
+    </div>
+    <div>
+      <%= form.label :viewing, "Visionnage", class: "form-label small mb-0" %>
+      <%= form.select :viewing, options_for_select([["Il reste à voir", ""], ["Jamais commencées", "new"]], @filters[:viewing]), {}, class: "form-select form-select-sm" %>
+    </div>
+    <div>
+      <%= form.label :availability, "Copies", class: "form-label small mb-0" %>
+      <%= form.select :availability, options_for_select([["Complètes, sans défaut déclaré", ""], ["Inclure les œuvres incomplètes ou détériorées", "all"]], @filters[:availability]), {}, class: "form-select form-select-sm" %>
+    </div>
+    <%= form.submit "Filtrer", class: "btn btn-sm btn-primary" %>
+  <% end %>
+
+  <% if @works.empty? %>
+    <p>Aucune œuvre disponible avec ces filtres.</p>
+  <% end %>
+  <%= render partial: "banner", collection: @works, as: :work %>
+  <%= paginate @works %>
+</section>

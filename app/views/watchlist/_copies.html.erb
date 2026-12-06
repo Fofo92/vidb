@@ -1,0 +1,9 @@
+<% if copies.empty? %>
+  <span class="text-muted">· Aucune copie répondant au filtre</span>
+<% end %>
+<% copies.each do |copy| %>
+  <% labels = [copy.language_version&.short_name, ("Partie #{copy.broadcast_part_number}" if copy.broadcast_part_number)] %>
+  <% labels << copy_condition_summary(copy) %>
+  <%= link_to labels.compact.join(" · "), watchlist_copy_path(copy),
+              class: "btn btn-sm btn-outline-secondary py-0", title: File.basename(copy.last_known_path) %>
+<% end %>

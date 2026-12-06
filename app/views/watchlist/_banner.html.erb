@@ -1,0 +1,60 @@
+<% record = work.record %>
+<% title = record.french_title.presence || record.original_title %>
+<% episode = work.next_episode %>
+<% copies = episode ? work.copies.fetch(episode.id) : work.copies %>
+<article class="border rounded p-2 mb-2">
+  <div class="d-flex flex-wrap flex-sm-nowrap gap-2 align-items-start">
+    <% if RecordPosters::Display.call(record) %>
+      <%= image_tag record_poster_path(record), alt: "", width: 52, height: 76,
+                    loading: "lazy", class: "object-fit-contain flex-shrink-0 rounded" %>
+    <% end %>
+    <div class="flex-grow-1" style="min-width: 0">
+      <h2 class="h6 mb-0"><%= link_to title, record_path(record) %></h2>
+      <div class="small text-muted">
+        <%= [record.original_title.presence&.then { |original| original unless original.casecmp?(title.to_s) },
+             record.year, work.genders.map(&:name).presence&.join(", ")].compact.join(" · ") %>
+        <% if episode %>
+          · <%= work.seen_count %>/<%= work.episodes.size %> épisodes vus
+        <% end %>
+        <% unless work.complete %> · Couverture incomplète ou copie avec défaut<% end %>
+      </div>
+      <% if record.abstract.present? %>
+        <p class="small mb-0" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">
+          <%= record.abstract %>
+        </p>
+      <% end %>
+    </div>
+    <div class="text-sm-end flex-shrink-0">
+      <%= link_to(episode ? "Prochain épisode" : "Ouvrir la copie", watchlist_copy_path(copies.first),
+                  class: "btn btn-sm btn-outline-primary", title: File.basename(copies.first.last_known_path)) %>
+      <% if episode %>
+        <div class="small text-muted"><%= link_to "Fiche de l’épisode", record_path(episode) %></div>
+      <% end %>
+    </div>
+  </div>
+  <% if record.abstract.present? %>
+    <details class="small"><summary>Résumé complet</summary><p class="mb-1"><%= record.abstract %></p></details>
+  <% end %>
+  <% if episode || copies.size > 1 %>
+    <details class="small">
+      <summary><%= episode ? "Épisodes et copies" : "Versions et parties" %></summary>
+      <% if episode %>
+        <% work.episodes.group_by(&:parent_id).each_value do |season| %>
+          <% parent = season.first.parent %>
+          <% if parent&.record_kind_season? %><h3 class="h6 mt-2 mb-1"><%= parent.complete_title %></h3><% end %>
+          <ul class="list-unstyled mb-1">
+            <% season.each do |item| %>
+              <li class="mb-1">
+                <%= link_to item.french_title.presence || item.original_title, record_path(item) %>
+                <% if item.is_seen? %><span class="text-muted">· Vu</span><% end %>
+                <%= render "copies", copies: work.copies.fetch(item.id) %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% else %>
+        <%= render "copies", copies: copies %>
+      <% end %>
+    </details>
+  <% end %>
+</article>
