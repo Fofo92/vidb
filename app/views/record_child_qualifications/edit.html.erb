@@ -38,7 +38,9 @@
         Enregistré et disponible sont calculés à partir des copies.
       </p>
     </details>
-    <div class="d-flex gap-2 mb-2">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <%= submit_tag "Qualifier la sélection", class: "btn btn-primary btn-sm",
+                     data: { turbo_submits_with: "Enregistrement…" } %>
       <button type="button" class="btn btn-outline-secondary btn-sm"
               data-action="child-qualification#selectAll">Tout sélectionner</button>
       <button type="button" class="btn btn-outline-secondary btn-sm"
@@ -47,32 +49,31 @@
 
     <% @children.each do |child| %>
       <% selected = @selected_child_ids.include?(child.id.to_s) %>
-      <section class="card card-body mb-2" data-qualifiable-child="<%= child.id %>">
-        <div class="d-flex gap-2 align-items-start">
+      <section class="card px-2 py-1 mb-1 position-relative" data-qualifiable-child="<%= child.id %>">
+        <div class="d-flex flex-wrap gap-2 align-items-baseline" style="padding-inline-end: 5.5rem">
           <%= check_box_tag "record_child_qualification[child_ids][]", child.id, selected,
                             id: "child_#{child.id}", data: { child_qualification_target: "selection" } %>
           <%= label_tag "child_#{child.id}", "#{child.rank || '—'} · #{child.complete_title}", class: "fw-bold" %>
-          <%= link_to "Fiche", record_path(child), class: "ms-auto" %>
-        </div>
-        <p class="small mb-2">
+          <p class="small mb-0">
           <%= record_kind_label(child.record_kind) %> · <%= child.display_range_of_years || "Année inconnue" %> ·
           <span data-child-effective-genres><%= metadata.genders(child).map(&:name).join(", ").presence || "Genre inconnu" %></span> ·
           <span data-child-effective-countries><%= metadata.countries(child).map(&:long_name).join(", ").presence || "Pays inconnu" %></span> ·
           <%= child.language_version.short_name %> · <%= record_copy_summary(child).summary_supports %>
-        </p>
+          </p>
+          <%= link_to "Fiche", record_path(child), class: "ms-auto small" %>
+        </div>
         <%= hidden_field_tag "record_child_qualification[snapshots][#{child.id}]",
                              RecordChildQualificationSnapshot.token(child) %>
         <details <%= "open" if @row_values.dig(child.id.to_s, "fields").present? %>>
-          <summary>Corriger</summary>
-          <%= render "fields", prefix: "record_child_qualification[rows][#{child.id}]",
+          <summary class="position-absolute top-0 end-0 px-2 py-1 small">Corriger</summary>
+          <div class="border-top pt-2 mt-1">
+            <%= render "fields", prefix: "record_child_qualification[rows][#{child.id}]",
                                key: "child_#{child.id}", child: child,
                                values: @row_values.fetch(child.id.to_s, {}) %>
+          </div>
         </details>
       </section>
     <% end %>
-
-    <%= submit_tag "Qualifier la sélection", class: "btn btn-primary btn-sm",
-                   data: { turbo_submits_with: "Enregistrement…" } %>
   <% end %>
 <% else %>
   <p>Aucun enfant à qualifier.</p>
