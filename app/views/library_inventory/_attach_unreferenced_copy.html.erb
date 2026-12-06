@@ -1,4 +1,4 @@
-<%= form_with url: attach_copy_library_inventory_path, class: 'd-flex flex-wrap gap-1',
+<%= form_with url: attach_copy_library_inventory_path, class: 'd-flex align-items-center gap-1',
               data: { turbo_frame: '_top' } do |form| %>
   <%= hidden_field_tag :record_id, record.id, id: nil %>
   <%= hidden_field_tag :path, entry.fetch(:path), id: nil %>
@@ -6,6 +6,6 @@
                  options_from_collection_for_select(LanguageVersion.order(:short_name), :id, :short_name),
                  include_blank: 'Version…', required: true, id: nil,
                  aria: { label: "Version de #{File.basename(entry.fetch(:path))}" },
-                 class: 'form-select form-select-sm w-auto mw-100' %>
-  <%= form.submit "Rattacher", title: "Rattacher à la fiche #{record.id}", class: 'btn btn-sm btn-outline-primary' %>
+                 class: 'form-select form-select-sm flex-grow-1', style: 'min-width: 0' %>
+  <%= form.submit "Relier", title: "Relier à la fiche #{record.id}", class: 'btn btn-sm btn-outline-primary flex-shrink-0' %>
 <% end %>
