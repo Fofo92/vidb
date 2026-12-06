@@ -1,5 +1,5 @@
 <td class="small pe-2" style="max-width: min(48rem, 55vw)">
-  <span class="d-block text-truncate" title="<%= asset&.last_known_path %>"><%= asset&.last_known_path || '—' %></span>
+  <span class="d-block text-break" title="<%= asset&.last_known_path %>"><%= asset&.last_known_path || '—' %></span>
   <%= render 'library_inventory/copy_condition_badges', path: asset.last_known_path, asset: asset if asset&.last_known_path.present? %>
 </td>
 <td class="small text-nowrap"><%= asset&.language_version&.short_name || '—' %></td>

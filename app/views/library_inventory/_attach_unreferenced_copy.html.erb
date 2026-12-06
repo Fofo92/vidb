@@ -6,6 +6,6 @@
                  options_from_collection_for_select(LanguageVersion.order(:short_name), :id, :short_name),
                  include_blank: 'Version…', required: true, id: nil,
                  aria: { label: "Version de #{File.basename(entry.fetch(:path))}" },
-                 class: 'form-select form-select-sm w-auto' %>
-  <%= form.submit "Rattacher à la fiche #{record.id}", class: 'btn btn-sm btn-outline-primary' %>
+                 class: 'form-select form-select-sm w-auto mw-100' %>
+  <%= form.submit "Rattacher", title: "Rattacher à la fiche #{record.id}", class: 'btn btn-sm btn-outline-primary' %>
 <% end %>
