@@ -377,6 +377,11 @@ class TvGuidesRecordingIntentsTest <
                     text: /Déjà encodé avec video_encoder/
       assert_select "#{programme_selector('unselected')}[data-tv-guide-acquisition-tone='unnecessary']"
       assert_select "#{programme_selector('unselected')} form[action='#{tv_recording_intents_path}']"
+
+      episode.parent.parent.update!(tv_acquisition_advice_hidden: true)
+      get tv_guide_url, params: guide_params
+      assert_select "#{programme_selector('unselected')}[data-tv-guide-acquisition-tone='unnecessary']"
+      assert_select "#{programme_selector('unselected')} > [data-tv-guide-acquisition-dot]", count: 1
     end
   end
 

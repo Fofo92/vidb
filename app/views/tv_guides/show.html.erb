@@ -279,7 +279,7 @@
                   <% advice_series = programme.ended? ? nil : @acquisition_series[programme.id] %>
                   <% series_advice_hidden = advice_series&.tv_acquisition_advice_hidden? %>
                   <% series_advice_action = advice_series && (series_advice_hidden || %w[recommended unnecessary].include?(acquisition_tone)) %>
-                  <% if (series_advice_hidden && %w[recommended unnecessary].include?(acquisition_tone)) ||
+                  <% if (series_advice_hidden && acquisition_tone == "recommended") ||
                         (acquisition_tone == "recommended" && recording_intent&.status_cancelled?) %>
                     <% acquisition_tone = nil %>
                   <% end %>
