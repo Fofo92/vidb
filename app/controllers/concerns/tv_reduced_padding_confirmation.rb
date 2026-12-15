@@ -18,6 +18,8 @@ module TvReducedPaddingConfirmation
       raise Tv::MultiplexCapacityGuard::Warning, "La proposition de marges a expiré ou la sélection a changé."
     end
 
+    return proposal if proposal["adjustment"]
+
     proposal.values_at("before", "after")
   end
 

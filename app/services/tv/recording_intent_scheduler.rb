@@ -52,6 +52,8 @@ module Tv
         return verified_link(link, schedule_attributes)
       end
 
+      return apply_linked_padding if @padding.is_a?(Hash)
+
       apply_confirmed_padding
       create_or_adopt
     end
@@ -103,8 +105,23 @@ module Tv
     rescue MultiplexCapacityGuard::Conflict => e
       raise if @padding || @recording_intent.capture_override.present?
 
-      proposal = ReducedRecordingPadding.new(recording_intent: @recording_intent, schedules:, attributes:).call
+      proposal = padding_plan(schedules, attributes)
       raise ReducedPaddingAvailable.new(e.message, proposal:)
+    end
+
+    def apply_linked_padding
+      schedules = @client.schedules
+      attributes = schedule_attributes
+      check_duplicate!(schedules)
+      proposal = padding_plan(schedules, attributes)
+      raise ReducedPaddingAvailable.new("La proposition a changé.", proposal:) unless proposal == @padding
+
+      RecordingPaddingAdjustment.new(intent: @recording_intent, client: @client, manager: @manager, attributes:)
+                                .call(proposal.fetch("adjustment"), schedules)
+    end
+
+    def padding_plan(schedules, attributes)
+      RecordingPaddingPlan.new(recording_intent: @recording_intent, schedules:, attributes:).call
     end
 
     def check_duplicate!(schedules)

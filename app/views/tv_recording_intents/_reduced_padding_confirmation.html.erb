@@ -12,13 +12,22 @@
       au <%= l(capture_end, format: "%d/%m à %H:%M:%S") %>
       avec <%= margins.first %> avant et <%= margins.last %> après.
     </p>
+    <% if (adjustment = proposal["adjustment"]) %>
+      <% format_time = ->(time) { Time.iso8601(time).in_time_zone("Europe/Paris").strftime("%H:%M:%S") } %>
+      <% old_times = adjustment.values_at("old_starts_at", "old_ends_at").map(&format_time) %>
+      <% new_times = adjustment.values_at("starts_at", "ends_at").map(&format_time) %>
+      <p class="mb-2"><strong><%= adjustment.fetch("title") %></strong> ·
+        Capture actuelle <%= old_times.join("–") %> · Capture proposée <%= new_times.join("–") %>.
+      </p>
+    <% end %>
     <%= form_with url: tv_recording_intent_schedule_path(proposal.fetch("intent_id")), method: :post do %>
       <%= hidden_field_tag :padding_confirmation, proposal.fetch("token") %>
       <%= hidden_field_tag :return_to, proposal["return_to"] %>
       <% request.query_parameters.slice("date", "guide_source_id", "zoom", "all_channels").each do |key, value| %>
         <%= hidden_field_tag key, value %>
       <% end %>
-      <%= submit_tag "Programmer avec ces marges réduites", class: "btn btn-warning" %>
+      <% label = adjustment ? "Appliquer l’ajustement et programmer" : "Programmer avec ces marges réduites" %>
+      <%= submit_tag label, class: "btn btn-warning" %>
     <% end %>
   </div>
 <% end %>
