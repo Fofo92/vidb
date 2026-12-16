@@ -32,20 +32,24 @@
     <% else %>
       <p>Les captures concordent. La liaison enregistrée dans vidb doit être actualisée.</p>
       <%= button_to 'Actualiser la liaison', tv_recording_intent_correction_path(@intent),
-                    params: { mode: 'vidb' }, class: 'btn btn-outline-primary mb-3' %>
+                    params: { mode: 'vidb' }, form: { data: { turbo: false } },
+                    class: 'btn btn-outline-primary mb-3' %>
     <% end %>
   <% else %>
     <div class="d-flex gap-2 mb-3">
       <% if @current[:vidb] %>
         <%= button_to 'Appliquer vidb à Kaffeine', tv_recording_intent_correction_path(@intent),
-                      params: { mode: 'vidb' }, class: 'btn btn-outline-primary' %>
+                      params: { mode: 'vidb' }, form: { data: { turbo: false } },
+                    class: 'btn btn-outline-primary' %>
       <% end %>
       <%= button_to 'Prévisualiser la reprise de Kaffeine dans vidb', tv_recording_intent_correction_path(@intent),
-                    params: { mode: 'kaffeine' }, class: 'btn btn-outline-primary' %>
+                    params: { mode: 'kaffeine' }, form: { data: { turbo: false } },
+                    class: 'btn btn-outline-primary' %>
     </div>
   <% end %>
   <h2>Modifier manuellement</h2>
-  <%= form_with url: tv_recording_intent_correction_path(@intent), class: 'd-flex flex-wrap gap-2 align-items-end' do %>
+  <%= form_with url: tv_recording_intent_correction_path(@intent), data: { turbo: false },
+                class: 'd-flex flex-wrap gap-2 align-items-end' do %>
     <%= hidden_field_tag :mode, 'manual' %>
     <div><%= label_tag :name, 'Titre' %><%= text_field_tag :name, live.name, required: true, class: 'form-control' %></div>
     <div><%= label_tag :channel, 'Chaîne Kaffeine' %><%= text_field_tag :channel, live.channel, required: true,
