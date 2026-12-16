@@ -21,6 +21,7 @@
 </table>
 
 <% if @confirmation %>
+  <p>Vérifie la ligne « Après validation », puis valide pour enregistrer la correction.</p>
   <%= button_to 'Valider la correction', tv_recording_intent_correction_path(@intent),
                 params: { confirmation: @confirmation }, class: 'btn btn-primary' %>
   <%= link_to 'Revenir à la comparaison', edit_tv_recording_intent_correction_path(@intent) %>
@@ -39,7 +40,7 @@
         <%= button_to 'Appliquer vidb à Kaffeine', tv_recording_intent_correction_path(@intent),
                       params: { mode: 'vidb' }, class: 'btn btn-outline-primary' %>
       <% end %>
-      <%= button_to 'Reprendre Kaffeine dans vidb', tv_recording_intent_correction_path(@intent),
+      <%= button_to 'Prévisualiser la reprise de Kaffeine dans vidb', tv_recording_intent_correction_path(@intent),
                     params: { mode: 'kaffeine' }, class: 'btn btn-outline-primary' %>
     </div>
   <% end %>

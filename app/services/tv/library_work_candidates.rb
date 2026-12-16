@@ -24,6 +24,8 @@ module Tv
       rows = @records.all.select(:id, :record_kind, :ancestry, :french_title, :original_title).to_a
       @parent_ids = rows.filter_map { |record| record.ancestry.to_s.split('/').last&.to_i }.uniq
       rows.each_with_object({}) do |record, index|
+        next if record.record_kind == 'episode' && record.ancestry.present?
+
         (AcquiredEpisodeIdentity.titles(record) & names).each { |name| (index[name] ||= []) << record }
       end
     end
