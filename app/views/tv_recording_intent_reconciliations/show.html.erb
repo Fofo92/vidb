@@ -1,0 +1,52 @@
+<section class="container py-3">
+  <h1 class="h4">Reprendre les programmations Kaffeine dans vidb</h1>
+  <% if @applied.any? %>
+    <p class="alert alert-success">
+      <%= pluralize(@applied.size, "programmation actualisée", "programmations actualisées") %> dans vidb
+      · Sélections <%= @applied.join(", ") %>
+    </p>
+  <% end %>
+  <% if @errors.any? %>
+    <div class="alert alert-warning">
+      <strong>À vérifier</strong>
+      <ul class="mb-0"><% @errors.each do |error| %><li><%= error %></li><% end %></ul>
+    </div>
+  <% end %>
+  <% if @preview.any? %>
+    <p>Kaffeine sert de référence pour les titres, les chaînes et les heures de capture ci-dessous.</p>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th scope="col">Sélection</th>
+            <th scope="col">Vidb</th>
+            <th scope="col">Kaffeine · Après validation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @preview.each do |row| %>
+            <tr>
+              <th scope="row">Vidb n° <%= row[:id] %><br>Kaffeine n° <%= row[:key] %></th>
+              <% row.values_at(:vidb, :kaffeine).each do |capture| %>
+                <td>
+                  <% if capture %>
+                    <strong><%= capture[:name] %></strong> · <%= capture[:channel] %><br>
+                    <% start = capture.fetch(:starts_at).in_time_zone("Europe/Paris") %>
+                    <% finish = start + capture.fetch(:duration_seconds) %>
+                    <%= start.strftime("%d/%m à %H:%M:%S") %> – <%= finish.strftime("%d/%m à %H:%M:%S") %>
+                  <% else %>
+                    Paramètres indisponibles
+                  <% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= button_to "Valider les corrections dans vidb", reconcile_tv_recording_intents_path,
+                  params: { batch_confirmation: @batch_confirmation }, form: { data: { turbo: false } },
+                  class: "btn btn-primary mb-2" %>
+  <% end %>
+  <%= link_to "Retour aux enregistrements", tv_recording_intents_path(state: "review") %>
+</section>

@@ -30,6 +30,12 @@
       "Aucun enregistrement n’est programmé." %>
   </p>
 <% else %>
+  <% if @rows.any? { |row| row.state == "review" && row.schedule && row.intent } %>
+    <%= form_with url: reconcile_tv_recording_intents_path, id: "tv-recording-reconciliation",
+                  data: { turbo: false }, class: "mb-2" do %>
+      <%= submit_tag "Prévisualiser la reprise de Kaffeine", class: "btn btn-outline-primary btn-sm" %>
+    <% end %>
+  <% end %>
   <div class="table-responsive" data-controller="recording-intents-scroll"
        data-action="submit->recording-intents-scroll#remember">
     <table class="table table-sm align-middle" data-recording-intents-table>
@@ -101,6 +107,11 @@
             </td>
             <td>
               <div data-kaffeine-schedule>
+                <% if row.state == "review" && row.schedule %>
+                  <%= check_box_tag "intent_ids[]", recording_intent.id, false, id: nil,
+                                    form: "tv-recording-reconciliation", class: "form-check-input",
+                                    aria: { label: "Sélectionner #{recording_intent_title(recording_intent)}" } %>
+                <% end %>
                 <small><%= Tv::RecordingScheduleTable::STATES.fetch(row.state) %></small>
                 <% if row.state == 'review' %>
                   <div><%= row.schedule ? 'Écart avec Kaffeine ou avec la liaison enregistrée' : 'Programmation introuvable dans Kaffeine' %></div>

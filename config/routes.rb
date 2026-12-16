@@ -59,6 +59,7 @@ Rails.application.routes.draw do
   resource :tv_channel_preferences, only: %i[edit update]
   resources :tv_kaffeine_schedules, only: :index
   resources :tv_recording_intents, only: %i[index create destroy] do
+    post :reconcile, on: :collection, to: "tv_recording_intent_reconciliations#create"
     post :dismiss_advice, on: :collection
     resource :schedule, only: :create, controller: "tv_recording_intent_schedules"
     resource :correction, only: %i[edit create], controller: "tv_recording_intent_corrections"

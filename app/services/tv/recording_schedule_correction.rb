@@ -32,9 +32,9 @@ module Tv
       [current, desired, verifier.generate(payload, purpose: PURPOSE, expires_in: 15.minutes)]
     end
 
-    def apply(token)
+    def apply(token, expected_mode: nil)
       payload = verifier.verified(token, purpose: PURPOSE)
-      raise Conflict, 'Aperçu expiré. Recommence la correction.' unless payload.is_a?(Hash)
+      raise Conflict, 'Aperçu invalide.' unless payload.is_a?(Hash) && [nil, payload['mode']].include?(expected_mode)
 
       @lock.synchronize { apply_preview(payload) }
     end
