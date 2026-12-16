@@ -530,15 +530,16 @@
 .tv-guide-information-panel {
   position: fixed;
   z-index: 1100;
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
   box-sizing: border-box;
   border: 1px solid $primary;
   border-radius: 0.35rem;
   background: $white;
   color: $black;
   font-size: 0.8rem;
-  line-height: 1.35;
+  line-height: 1.25;
   white-space: normal;
   overflow-wrap: anywhere;
   box-shadow: 0 0.25rem 0.75rem rgba($black, 0.25);
@@ -546,11 +547,14 @@
 
 .tv-guide-information-panel > header {
   display: flex;
-  flex: 0 0 auto;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: $white;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.5rem;
+  padding: 0.25rem 0.45rem;
   border-bottom: 1px solid $gray-300;
 }
 
@@ -565,10 +569,7 @@
 }
 
 .tv-guide-information-panel-content {
-  min-height: 0;
-  padding: 0.5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding: 0.25rem 0.45rem;
 }
 
 .tv-guide-information-panel [data-tv-guide-secondary] {
@@ -580,16 +581,20 @@
   position: static;
   width: auto;
   max-width: none;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
   box-shadow: none;
 }
 
 .tv-guide-information-panel [data-tv-guide-scheduled-duplicate-detail],
 .tv-guide-information-panel [data-tv-guide-previous-recording-detail] {
-  padding: 0.4rem;
-  margin-bottom: 0.4rem;
+  padding: 0.25rem;
+  margin-bottom: 0.25rem;
   border-left: 0.2rem solid $warning;
   background: mix($warning, $white, 25%);
+}
+
+.tv-guide-information-panel p {
+  margin-bottom: 0.25rem;
 }
 
 .tv-guide-information-panel p:last-child {
