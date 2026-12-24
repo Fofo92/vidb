@@ -16,7 +16,10 @@
           <td><%= record_metadata_values(record).countries(record).map(&:flag).join("") %></td>
           <td data-copy-languages="<%= record.id %>"><%= copies.summary_languages %></td>
           <td data-copy-supports="<%= record.id %>"><%= copies.summary_supports %></td>
-          <%= render "records/state_columns", record: record, header: false %>
+          <td class="text-center">
+            <%= render "records/encoder_badge", copies: copies %>
+          </td>
+          <%= render "records/state_columns", record: record, header: false, seen_only: true %>
           <td>
             <%= link_to edit_record_path(record, search_context: record_search_context_token) do %>
               <i class="fas fa-edit"></i>

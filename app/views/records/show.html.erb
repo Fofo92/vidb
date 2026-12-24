@@ -178,7 +178,8 @@
           <th>Pays</th>
           <th>Version</th>
           <th>Support</th>
-          <%= render "records/state_columns", record: @record, header: true %>
+          <th class="text-center" title="Copies encodées avec video_encoder">VE</th>
+          <%= render "records/state_columns", record: @record, header: true, seen_only: true %>
           <th><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>

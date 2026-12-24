@@ -3,7 +3,8 @@
   <% if record.metadata_container? %>
     <p class="small text-muted">Synthèse des vidéos connues dans vidb ; les épisodes absents du catalogue ne sont pas comptés.</p>
   <% end %>
-  <% { is_recorded: "Enregistrés", is_available: "Disponibles", is_seen: "Vus" }.each do |field, label| %>
+  <%= render "records/encoder_badge", copies: record_copy_summary(record) %>
+  <% { is_seen: "Vus" }.each do |field, label| %>
     <% count = counts.fetch(field) %>
     <div data-state="<%= field %>">
       <span class="record-state-label"><%= label %> :</span> <span class="record-state-value"><%= count[:yes] %>/<%= count[:total] %></span>
