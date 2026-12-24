@@ -66,7 +66,6 @@ class LibraryInventoryCopyAttachmentsController < ApplicationController
     ).call
   end
 
-
   def attach(record, language, path, identity: nil)
     copy, entry = candidate(record, path)
     stat = verified_stat(path, entry)

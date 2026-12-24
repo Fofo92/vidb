@@ -92,7 +92,7 @@ class WatchlistSelection
 
   def complete_copies?(copies, record)
     VideoAssets::PartCoverage.available?(copies.select { |asset| usable_copy?(asset) },
-                                        expected_parts: record.broadcast_part_count)
+                                         expected_parts: record.broadcast_part_count)
   end
 
   def usable_copy?(asset)
