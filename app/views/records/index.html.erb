@@ -41,12 +41,13 @@
       <th>Pays</th>
       <th>Version</th>
       <th>Support(s)</th>
+      <th class="text-center" title="Copies encodées avec video_encoder">VE</th>
       <th>Rang</th>
       <th>Parents</th>
       <% if show_search_context %>
         <th data-search-context-column title="Résultats des filtres ou fiches ajoutées pour situer leur arborescence">Recherche</th>
       <% end %>
-      <%= render "state_columns", record: nil, header: true, interactive: false %>
+      <%= render "state_columns", record: nil, header: true, interactive: false, seen_only: true %>
       <th>Actions</th>
     </tr>
   </thead>
@@ -67,6 +68,12 @@
         <td><%= record_metadata_values(record).countries(record).map(&:flag).join("") %></td>
         <td><%= copies.summary_languages %></td>
         <td><%= copies.summary_supports %></td>
+        <td class="text-center">
+          <% if (badge = copies.encoder_badge) %>
+            <span class="badge rounded-pill text-bg-primary" data-encoder-export title="<%= badge.last %>"
+                  aria-label="<%= badge.last %>"><%= badge.first %></span>
+          <% end %>
+        </td>
         <td><%= record.rank || "n/a" %></td>
         <td class="record-index-parents"><%= record_filter_parent(record) %></td>
         <% if show_search_context %>
@@ -76,7 +83,7 @@
             <%= matched ? "Résultat" : "Arborescence" %>
           </td>
         <% end %>
-        <%= render "state_columns", record: record, header: false, interactive: false %>
+        <%= render "state_columns", record: record, header: false, interactive: false, seen_only: true %>
         <td>
           <%= link_to edit_record_path(record, search_context: record_search_context_token) do %>
             <i class="fas fa-edit"></i>
