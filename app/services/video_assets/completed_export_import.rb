@@ -86,6 +86,10 @@ module VideoAssets
       raise ArgumentError, 'Chemin déjà enregistré avec une autre copie'
     end
 
+    def export_details(details)
+      details.merge(MontageProvenance.call(details.fetch('video_encoder_export')))
+    end
+
     def create_asset(record)
       receipt = @export.fetch(:receipt)
       details = @export.fetch(:details).merge('video_encoder_export' => receipt)
@@ -95,7 +99,7 @@ module VideoAssets
                          duration_minutes: [(@export[:seconds] / 60).round, 1].max,
                          observed_at: Time.current, medium: Medium.find_by!(short_name: 'HD'),
                          language_version: version && LanguageVersion.find_by!(short_name: version),
-                         container: details.dig('format', 'format_name'), technical_details: details,
+                         container: details.dig('format', 'format_name'), technical_details: export_details(details),
                          **ExportCondition.call(receipt).merge(VersionChangeImport.condition(record, receipt)))
     end
 

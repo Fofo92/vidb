@@ -36,12 +36,16 @@
   </p>
 <% end %>
 
+<% export_label = VideoAssets::ExportDisplay.label(asset) %>
+<% if export_label %>
+  <p class="fw-semibold mt-2 mb-1" data-encoder-export><%= export_label %></p>
+<% end %>
 <% montage = asset.technical_details["video_encoder_provenance"] %>
 <% if montage.is_a?(Hash) %>
   <% sources = Array(montage["sources"]).grep(Hash).select { |source| source["name"].present? } %>
   <% if sources.any? %>
     <div class="mt-2" data-copy-montage-provenance>
-      <p class="fw-semibold mb-1">Provenance du montage</p>
+      <% unless export_label %><p class="fw-semibold mb-1">Provenance du montage</p><% end %>
       <% if sources.many? %>
         <p class="mb-1">Montage à partir de <%= sources.size %> sources</p>
       <% end %>
@@ -50,8 +54,8 @@
           <li>
             <%= source["name"] %>
             <% if source["channel"].present? %> · <%= source["channel"] %><% end %>
-            <% if source["broadcast_date"].present? %> · Diffusion : <%= source["broadcast_date"] %><% end %>
-            <% if source["capture_date"].present? %> · Capture : <%= source["capture_date"] %><% end %>
+            <% if source["broadcast_date"].present? %> · Diffusion : <%= VideoAssets::ExportDisplay.source_day(source["broadcast_date"]) %><% end %>
+            <% if source["capture_date"].present? %> · Capture : <%= VideoAssets::ExportDisplay.source_day(source["capture_date"]) %><% end %>
           </li>
         <% end %>
       </ul>

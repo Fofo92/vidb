@@ -1,4 +1,9 @@
 <td class="small pe-2" style="max-width: min(48rem, 55vw)">
+  <% export_label = VideoAssets::ExportDisplay.label(asset) if asset %>
+  <% if export_label %>
+    <span class="badge text-bg-primary float-start me-1" title="<%= export_label %>"
+          aria-label="<%= export_label %>" data-encoder-export>VE</span>
+  <% end %>
   <span class="d-block text-break" title="<%= asset&.last_known_path %>"><%= asset&.last_known_path || '—' %></span>
   <%= render 'library_inventory/copy_condition_badges', path: asset.last_known_path, asset: asset if asset&.last_known_path.present? %>
 </td>
