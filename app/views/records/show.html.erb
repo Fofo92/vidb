@@ -1,4 +1,5 @@
 <% content_for :head do %>
+  <%= stylesheet_link_tag "copy_origins", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "record_ratings", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "record_show", "data-turbo-track": "reload" %>
 <% end %>
@@ -109,6 +110,7 @@
       <section class="record-show-viewing" data-record-viewing data-record-live-region="viewing" aria-labelledby="record-viewing-title">
         <h2 id="record-viewing-title">Visionnage et copies</h2>
         <%= render "records/dvd_holdings", record: @record %>
+        <%= render "records/copy_origin_key" %>
         <div class="record-show-viewing-summary">
           <div data-record-states-target="summary">
             <%= render "records/state_summary", record: @record %>
@@ -178,7 +180,7 @@
           <th>Pays</th>
           <th>Version</th>
           <th>Support</th>
-          <th class="text-center" title="Copies encodées avec video_encoder">VE</th>
+          <th scope="col"><span class="visually-hidden">Origine des copies</span></th>
           <%= render "records/state_columns", record: @record, header: true, seen_only: true %>
           <th><span class="visually-hidden">Actions</span></th>
         </tr>

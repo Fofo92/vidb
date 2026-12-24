@@ -1,0 +1,36 @@
+.copy-origin-key, .copy-origin-set {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  vertical-align: middle;
+}
+.copy-origin-key {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: .25rem 0;
+  color: #56616c;
+  font-size: .79rem;
+}
+.copy-origin-key span + span { margin-left: .6rem; }
+.copy-origin {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 999px;
+  height: 1rem;
+  padding: 0 .36rem;
+  font: 600 .76rem/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.copy-origin-dot { width: .82rem; height: .82rem; padding: 0; }
+.copy-origin-blue { background: #8dbce6; color: #102f4b; }
+.copy-origin-orange { background: #f2b878; color: #522805; }
+td[data-state-column="is_seen"] > :is(button, span),
+td[data-state-column="is_seen"] > details > summary {
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+  text-decoration: none;
+}

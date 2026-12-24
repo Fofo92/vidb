@@ -56,7 +56,7 @@ module VideoAssets
 
     def summary_supports = summary_names(:medium, additional: @dvd_supports)
 
-    def encoder_badge = ExportDisplay.badge(@assets)
+    def origin_badges = ExportDisplay.badges(@assets, @record.metadata_container? ? @leaves.size : nil)
 
     def summary_languages
       summary_names(:language_version)

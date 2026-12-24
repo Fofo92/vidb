@@ -1,5 +1,6 @@
 <% content_for :head do %>
   <meta name="turbo-refresh-scroll" content="preserve">
+  <%= stylesheet_link_tag "copy_origins", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "record_ratings", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "record_index", "data-turbo-track": "reload" %>
 <% end %>
@@ -28,6 +29,7 @@
 <div style="font-size: 1rem;">
   <%= paginate @records, window: 2 %>
 </div>
+<%= render "records/copy_origin_key" %>
 <div class="table-responsive">
 <table class="table table-striped table-sm record-index-table">
   <thead style="position: sticky">
@@ -41,7 +43,7 @@
       <th>Pays</th>
       <th>Version</th>
       <th>Support(s)</th>
-      <th class="text-center" title="Copies encodées avec video_encoder">VE</th>
+      <th scope="col"><span class="visually-hidden">Origine des copies</span></th>
       <th>Rang</th>
       <th>Parents</th>
       <% if show_search_context %>
@@ -69,10 +71,7 @@
         <td><%= copies.summary_languages %></td>
         <td><%= copies.summary_supports %></td>
         <td class="text-center">
-          <% if (badge = copies.encoder_badge) %>
-            <span class="badge rounded-pill text-bg-primary" data-encoder-export title="<%= badge.last %>"
-                  aria-label="<%= badge.last %>"><%= badge.first %></span>
-          <% end %>
+          <%= render "records/encoder_badge", copies: copies %>
         </td>
         <td><%= record.rank || "n/a" %></td>
         <td class="record-index-parents"><%= record_filter_parent(record) %></td>

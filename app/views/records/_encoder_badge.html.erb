@@ -1,4 +1,9 @@
-<% if (badge = copies.encoder_badge) %>
-  <span class="badge rounded-pill text-bg-primary text-white" data-encoder-export
-        title="<%= badge.last %>" aria-label="<%= badge.last %>"><%= badge.first %></span>
+<% badges = copies.origin_badges %>
+<% if badges.any? %>
+  <span class="copy-origin-set">
+    <% badges.each do |tone, ratio, description| %>
+      <span class="copy-origin copy-origin-<%= tone %> <%= 'copy-origin-dot' unless ratio %>"
+            role="img" title="<%= description %>" aria-label="<%= description %>"><%= ratio %></span>
+    <% end %>
+  </span>
 <% end %>

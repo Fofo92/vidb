@@ -13,16 +13,37 @@ module VideoAssets
       day ? "Encodé avec video_encoder le #{day}" : 'Encodé avec video_encoder'
     end
 
-    def badge(assets)
-      return if assets.empty?
+    def badges(assets, works)
+      groups = assets.group_by { |asset| origin(asset) }
+      %w[blue orange].filter_map do |tone|
+        group = groups[tone]
+        next unless group
 
-      encoded = assets.count do |asset|
-        receipt = asset.technical_details['video_encoder_export']
-        receipt.is_a?(Hash) && receipt['format'] == 'video_encoder.completed_export'
+        ratio = badge_ratio(group, works, assets.size)
+        [tone, ratio, description(group, tone, ratio, works)]
       end
-      ratio = "#{encoded}/#{assets.size}"
-      title = label(assets.first) if assets.one?
-      [ratio, title || "Copies présentes avec reçu video_encoder : #{ratio}"]
+    end
+
+    def badge_ratio(group, works, total)
+      return unless works || total > 1
+
+      count = works ? group.map(&:record_id).uniq.size : group.size
+      "#{count}/#{works || total}"
+    end
+
+    def origin(asset)
+      receipt = asset.technical_details['video_encoder_export']
+      return 'blue' if receipt.is_a?(Hash) && receipt['format'] == 'video_encoder.completed_export'
+
+      'orange'
+    end
+
+    def description(group, tone, ratio, works)
+      return label(group.first) if ratio.nil? && tone == 'blue'
+
+      kind = tone == 'blue' ? 'avec reçu video_encoder' : 'sans reçu video_encoder'
+      unit = works ? 'Œuvres avec une copie' : 'Copies'
+      [unit, kind, ratio].compact.join(' ')
     end
 
     def export_day(value)
