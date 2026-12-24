@@ -16,6 +16,7 @@ module CopyConditionsHelper
     lines << PORTION_LABELS.fetch(part) unless part == 'unknown'
     seconds = details['retained_duration_seconds']
     lines << "Durée conservée : #{retained_duration_label(seconds)}" if seconds
+    lines << 'VMST partielle' if details['vmst_partial'] == true
     lines << 'Marqueurs à qualifier' if details['needs_review']
     lines
   end
@@ -48,7 +49,8 @@ module CopyConditionsHelper
     details = asset.effective_condition
     damage = { 'light' => 'd', 'severe' => 'dd' }[details['damage']]
     duration = retained_duration_label(details['retained_duration_seconds']) if details['retained_duration_seconds']
-    [copy_integrality_label(details, compact: true), damage, duration].compact.join(' · ')
+    vmst = 'VMST partielle' if details['vmst_partial'] == true
+    [copy_integrality_label(details, compact: true), damage, duration, vmst].compact.join(' · ')
   end
 
   def copy_integrality_label(details, compact: false)

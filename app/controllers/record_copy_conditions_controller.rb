@@ -24,7 +24,8 @@ class RecordCopyConditionsController < ApplicationController
 
   def condition_params
     params.require(:copy_condition).permit(:fingerprint, :integrality, :damage, :retained_portion,
-                                           :retained_duration_minutes, :retained_duration_remainder, :note).to_h
+                                           :retained_duration_minutes, :retained_duration_remainder, :note,
+                                           :vmst_partial).to_h
   end
 
   def load_copy

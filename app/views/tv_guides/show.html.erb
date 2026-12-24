@@ -456,6 +456,15 @@
                     ) %>
 
                     <div data-tv-guide-secondary>
+                      <% correction_intent = recording_selected ? recording_intent : scheduled_duplicate %>
+                      <% correction_link = correction_intent&.kaffeine_schedule_link %>
+                      <% if correction_link && !correction_link.retired? && correction_link.repeat_mask.zero? &&
+                            correction_link.starts_at > Time.current + Tv::KaffeineScheduleManager::REPLACEMENT_GUARD_SECONDS %>
+                        <%= link_to "Modifier la programmation Kaffeine…",
+                                    edit_tv_recording_intent_correction_path(correction_intent),
+                                    class: "btn btn-sm btn-outline-primary",
+                                    data: { tv_guide_context_action: true } %>
+                      <% end %>
                       <% if recording_selected %>
                         <%= button_tag "Annuler la sélection", type: "submit", form: recording_form_id,
                                        class: "btn btn-sm btn-outline-danger", data: { tv_guide_context_action: true } %>

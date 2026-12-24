@@ -82,4 +82,21 @@ class EncoderProjects::EpisodeEnrichmentTest < ActiveSupport::TestCase
     assert_equal 'Departure', @record.original_title
   end
 
+  test 'a duplicated original title is hidden and an explicit blank clears the stored duplicate' do
+    @record.update!(original_title: @record.french_title)
+    numbers = Struct.new(:season, :episode).new(2, 1)
+    proposal = EncoderProjects::EpisodeDefaults.call(@root, numbers, @candidate)
+    assert_empty proposal.fetch('original_title')
+    assert_equal 'Le départ', proposal.fetch('previous_original_title')
+
+    enrichment({ 'original_title' => '' }, proposal).call(@record)
+    assert_empty @record.reload.original_title
+  end
+
+  test 'a duplicate external original title is not imported into a blank field' do
+    candidate = @candidate.merge('original_title' => 'Le départ')
+    enrichment({}, candidate).call(@record)
+    assert @record.reload.original_title.blank?
+  end
+
 end

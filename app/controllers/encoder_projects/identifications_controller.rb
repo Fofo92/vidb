@@ -5,7 +5,8 @@ module EncoderProjects
     def create
       raise ArgumentError, 'Demande de projet limitée à 64 Ko' if request.raw_post.bytesize > 65_536
 
-      data = params.require(:project).permit(:project_id, :project_path, :output_path, source_paths: []).to_h
+      data = params.require(:project).permit(:project_id, :project_path, :output_path, :language_hint,
+                                             source_paths: []).to_h
       render json: Identification.new(user: @operator, url: @configuration.fetch('url')).call(data)
     rescue ArgumentError, KeyError, ActiveRecord::RecordNotFound => e
       render json: { error: e.message }, status: :unprocessable_content

@@ -93,7 +93,7 @@ module VideoAssets
     def create_asset(record)
       receipt = @export.fetch(:receipt)
       details = @export.fetch(:details).merge('video_encoder_export' => receipt)
-      version = language(details, receipt)
+      version = language(details, receipt, record)
       VideoAsset.create!(record: record, status: 'present', last_known_path: @observation.fetch(:path),
                          byte_size: receipt.fetch('byte_size'),
                          duration_minutes: [(@export[:seconds] / 60).round, 1].max,
@@ -103,7 +103,9 @@ module VideoAssets
                          **ExportCondition.call(receipt).merge(VersionChangeImport.condition(record, receipt)))
     end
 
-    def language(details, receipt)
+    def language(details, receipt, record)
+      return record.language_version.short_name if silent_export?(details, receipt, record)
+
       version = VersionChangeImport.language(details, receipt)
       return version if version
 
@@ -111,6 +113,13 @@ module VideoAssets
       evidence = { status: 'matched', original_role_complete: roles.include?('original'),
                    french_role_complete: roles.include?('french') }
       EncoderLanguageProposal.new(details.fetch('streams'), evidence).call
+    end
+
+    def silent_export?(details, receipt, record)
+      return false unless receipt['track_mode'] == 'silent' && record.language_version&.silent?
+
+      kinds = details.fetch('streams').pluck('codec_type')
+      kinds.count('audio') == 1 && kinds.exclude?('subtitle')
     end
   end
 end

@@ -29,9 +29,16 @@ module VideoAssets
 
     private
 
+    def condition_values(before)
+      values = before.slice('vmst_partial')
+      values.merge!(@attributes.slice('integrality', 'damage', 'retained_portion', 'note'))
+      values['vmst_partial'] = @attributes['vmst_partial'] == '1' if @attributes.key?('vmst_partial')
+      values
+    end
+
     def document
       before = @asset.effective_condition.deep_dup
-      values = @attributes.slice('integrality', 'damage', 'retained_portion', 'note')
+      values = condition_values(before)
       values['retained_duration_seconds'] = RetainedDuration.from_form(
         minutes: @attributes['retained_duration_minutes'], seconds: @attributes['retained_duration_remainder']
       )

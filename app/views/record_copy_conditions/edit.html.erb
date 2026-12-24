@@ -38,6 +38,13 @@
                             min: 0, max: 59, step: 1, class: 'form-control form-control-sm' %>
     </div>
     <div class="col-12">
+      <div class="form-check">
+        <%= form.check_box :vmst_partial, { checked: @condition['vmst_partial'] == true, class: 'form-check-input' } %>
+        <%= form.label :vmst_partial, 'VMST partielle : certaines portions sont en VF seule',
+                       class: 'form-check-label' %>
+      </div>
+    </div>
+    <div class="col-12">
       <%= form.label :note, 'Commentaire', class: 'form-label small mb-1' %>
       <%= form.text_area :note, value: @condition['note'], maxlength: 2000, rows: 2,
                         class: 'form-control form-control-sm' %>

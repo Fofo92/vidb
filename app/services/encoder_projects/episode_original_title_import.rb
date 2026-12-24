@@ -1,13 +1,19 @@
 module EncoderProjects
   class EpisodeOriginalTitleImport
+    def self.distinct_title(original, french)
+      title = original.to_s.strip
+      title.casecmp?(french.to_s.strip) ? '' : title
+    end
+
     def initialize(candidate, parameters)
       @candidate = candidate
       @parameters = parameters
     end
 
     def call(record, created: false)
-      selected = (@parameters['original_title'].presence || @candidate['original_title']).to_s.strip
-      return if selected.blank? || selected == record.original_title.to_s
+      raw = @parameters.fetch('original_title') { @candidate['original_title'] }
+      selected = self.class.distinct_title(raw, record.french_title)
+      return if selected == record.original_title.to_s
       raise ArgumentError, 'Titre original trop long (300 caractères maximum)' if selected.length > 300
       return unless editable?(record, selected, created)
 
@@ -18,6 +24,8 @@ module EncoderProjects
     private
 
     def editable?(record, selected, created)
+      return @parameters.key?('original_title') if selected.blank?
+
       created || record.original_title.blank? || explicit_change?(selected)
     end
 

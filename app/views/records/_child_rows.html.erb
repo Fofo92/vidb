@@ -1,20 +1,25 @@
       <% record.children.includes(:ratings).order(:rank).each do |record| %>
         <% copies = record_copy_summary(record) %>
+        <% countries = record_metadata_values(record).countries(record) %>
+        <% languages = copies.summary_languages %>
+        <% identical_titles = record.french_title.to_s.strip.casecmp?(record.original_title.to_s.strip) %>
+        <% omit_original = identical_titles && (record.record_kind_episode? || languages == "VF") &&
+                           countries.map { |country| country.short_name.to_s.upcase }.uniq == ["FR"] %>
         <tr data-record-live-child="<%= record.id %>">
           <td><%= record.id %></td>
           <td><%= record.rank %></td>
           <td>
             <%= link_to record_path(record, search_context: record_search_context_token) do %>
               <%= record.french_title.blank? ? "" : record.french_title %>
-              <%= record.original_title.blank? ? "" : " (#{record.original_title})" %>
+              <%= " (#{record.original_title})" if record.original_title.present? && !omit_original %>
             <% end %>
           </td>
           <td><%= render "records/year", record: record %></td>
           <td data-copy-duration="<%= record.id %>" title="Durée"><%= copies.summary_duration %></td>
           <td><%= record_metadata_values(record).genders(record).first(2).map(&:name).join(", ").presence || "—" %></td>
           <td><%= render "records/rating", record: record %></td>
-          <td><%= record_metadata_values(record).countries(record).map(&:flag).join("") %></td>
-          <td data-copy-languages="<%= record.id %>"><%= copies.summary_languages %></td>
+          <td><%= countries.map(&:flag).join("") %></td>
+          <td data-copy-languages="<%= record.id %>"><%= languages %></td>
           <td data-copy-supports="<%= record.id %>"><%= copies.summary_supports %></td>
           <td class="text-center">
             <%= render "records/encoder_badge", copies: copies %>
