@@ -93,13 +93,12 @@ module EncoderProjects
       return false if record.year.blank? || candidate['year'].blank? || record.year == candidate['year']
       return true if record.has_parent?
 
-      record.record_kind_standalone_video? && explicit_tmdb_revision?(candidate, project)
+      record.record_kind_standalone_video? && explicit_tmdb_movie?(candidate, project)
     end
 
-    def explicit_tmdb_revision?(candidate, project)
+    def explicit_tmdb_movie?(candidate, project)
       url = project['explicit_tmdb_movie_url']
-      project['replace_binding'].present? && url.present? &&
-        candidate.dig('source', 'provider') == 'tmdb' && candidate.dig('source', 'url') == url
+      url.present? && candidate.dig('source', 'provider') == 'tmdb' && candidate.dig('source', 'url') == url
     end
 
     def create_record(candidate, genders, countries)

@@ -15,9 +15,35 @@ class EncoderProjects::CatalogueCreationHomonymTest < ActiveSupport::TestCase
     record
   end
 
-  def lookup(titles, sources = [])
+  def lookup(titles, sources = [], film: candidate, project: {})
     Record.stub(:where, ->(sql, _value) { sql.include?('year_evidence') ? sources : titles }) do
-      EncoderProjects::CatalogueCreation.new(user: nil, url: '').send(:existing, candidate)
+      EncoderProjects::CatalogueCreation.new(user: nil, url: '').send(:existing, film, project)
+    end
+  end
+
+  def tmdb_lookup(record, sources = [], url: 'https://www.themoviedb.org/movie/648')
+    film = { 'french_title' => 'La Belle et la Bête', 'year' => 1946,
+             'source' => { 'provider' => 'tmdb', 'url' => 'https://www.themoviedb.org/movie/648' } }
+    lookup([record], sources, film: film, project: { 'explicit_tmdb_movie_url' => url })
+  end
+
+  test 'an explicit TMDB film separates two standalone remakes on first identification' do
+    other = existing_record(year: 2014, parent: false, kind: 'standalone_video')
+    EncoderProjects::Matcher.stub(:qualified?, true) do
+      assert_nil tmdb_lookup(other)
+      assert_raises(ArgumentError) { tmdb_lookup(other, url: 'https://www.themoviedb.org/movie/123') }
+      assert_raises(ArgumentError) { tmdb_lookup(other, url: nil) }
+    end
+  end
+
+  test 'an explicit TMDB film does not discard an existing source or an uncertain year' do
+    other = existing_record(year: 2014, parent: false, kind: 'standalone_video')
+    EncoderProjects::Matcher.stub(:qualified?, true) do
+      assert_same other, tmdb_lookup(other, [other])
+      other.year = 1946
+      assert_same other, tmdb_lookup(other)
+      other.year = nil
+      assert_same other, tmdb_lookup(other)
     end
   end
 
