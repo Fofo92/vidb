@@ -5,9 +5,11 @@ module VideoAssets
     def call(report)
       report.fetch(:observations, []).filter_map do |observation|
         path = observation.fetch(:path)
-        next unless File.file?("#{path}#{CompletedExport::SUFFIX}")
+        next unless File.file?(ExportReceiptPath.resolve(path))
 
         import(observation).merge(path: path)
+      rescue ArgumentError, SystemCallError => e
+        { status: 'needs_review', reason: e.message, path: path }
       end
     end
 

@@ -8,7 +8,7 @@ module VideoAssets
     def initialize(asset, project_path)
       @asset = asset
       @project = project_path
-      @receipt = Pathname.new("#{asset.last_known_path}.video_encoder-export.json")
+      @receipt = Pathname.new(ExportReceiptPath.resolve(asset.last_known_path))
     end
 
     def call

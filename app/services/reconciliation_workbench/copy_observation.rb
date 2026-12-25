@@ -58,9 +58,8 @@ module ReconciliationWorkbench
 
     def encoder_receipt(input)
       expected = input.dig('snapshot', 'technical_details', 'video_encoder_export')
-      unless (expected.present? || input['candidate']) && File.file?("#{input.fetch('path')}#{VideoAssets::CompletedExport::SUFFIX}")
-        return nil
-      end
+      return unless expected.present? || input['candidate']
+      return unless File.file?(VideoAssets::ExportReceiptPath.resolve(input.fetch('path')))
 
       actual = @encoder.call(input.fetch('path')).fetch(:receipt)
       actual if input['candidate'] || actual == expected

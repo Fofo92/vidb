@@ -7,7 +7,7 @@ require 'time'
 module VideoAssets
   # Accepts a missing original project only with its archived video and export receipt.
   class CopyVersionReplacementProjectProof
-    SUFFIX = '.video_encoder-export.json'
+    SUFFIX = ExportReceiptPath::SUFFIX
 
     def initialize(change, path, record_id)
       @change = change
@@ -43,7 +43,8 @@ module VideoAssets
 
     def archived_receipt(manifest)
       path = @change.fetch('archived_source_path') + SUFFIX
-      return unless manifest[@path + SUFFIX] == path && regular?(path) && File.size(path) <= 2.megabytes
+      return unless ExportReceiptPath.archived(manifest, @path) == path
+      return unless regular?(path) && File.size(path) <= 2.megabytes
 
       JSON.parse(File.read(path))
     end

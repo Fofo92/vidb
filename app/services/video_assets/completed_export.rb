@@ -7,14 +7,14 @@ require 'time'
 module VideoAssets
   # Validates a receipt against the current final file and its actual streams.
   class CompletedExport
-    SUFFIX = '.video_encoder-export.json'
+    SUFFIX = ExportReceiptPath::SUFFIX
 
     def initialize(path)
       @path = path
     end
 
     def call
-      receipt = JSON.parse(File.read("#{@path}#{SUFFIX}"))
+      receipt = JSON.parse(File.read(ExportReceiptPath.resolve(@path)))
       validate_receipt!(receipt)
       before = File.stat(@path)
       validate_file!(receipt, before)
