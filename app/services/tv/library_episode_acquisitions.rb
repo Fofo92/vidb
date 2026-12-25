@@ -15,11 +15,11 @@ module Tv
       'copy_review' => ['Qualité de la copie à vérifier',
                         'La couverture disponible dépend d’une copie légèrement dégradée.'],
       'available' => ['Déjà encodé avec video_encoder',
-                      'Une copie complète disponible possède un projet video_encoder associé.'],
+                      'Encodage confirmé par le projet ou par le reçu et la provenance dans vidb.'],
       'reencode' => ['Réencodage souhaité — ancienne copie',
-                     'Une copie complète est disponible, mais aucun projet video_encoder associé n’a été trouvé.'],
+                     'Copie disponible sans projet ni reçu video_encoder confirmé.'],
       'project_review' => ['Copie disponible — projet à vérifier',
-                           'Le projet associé est illisible ou sa liaison est contradictoire ; ' \
+                           'Le projet ou le reçu nécessite une vérification ; ' \
                            'vérifie avant de conclure.'],
       'history' => ['Déjà acquis — indisponible',
                     'L’acquisition est conservée dans vidb, mais aucune copie complète n’est actuellement disponible.'],

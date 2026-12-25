@@ -12,12 +12,41 @@ module Tv
       receipt = details['video_encoder_export'] if details.is_a?(Hash)
       paths = project_paths(output, receipt)
       states = paths.map { |path| inspect_project(path, asset, receipt) }
-      return :associated if states.include?(:associated)
-
-      states.include?(:unknown) ? :unknown : :absent
+      project_state(states) || stored_export(asset, receipt)
     end
 
     private
+
+    def project_state(states)
+      return :associated if states.include?(:associated)
+
+      :unknown if states.include?(:unknown)
+    end
+
+    def stored_export(asset, receipt)
+      return :absent unless receipt.is_a?(Hash) && receipt['format'] == 'video_encoder.completed_export'
+      return :unknown unless linked_export?(asset, receipt)
+
+      current_video?(asset.last_known_path, receipt) ? :associated : :unknown
+    rescue SystemCallError, ArgumentError, TypeError, KeyError
+      :unknown
+    end
+
+    def linked_export?(asset, receipt)
+      origin = asset.technical_details['video_encoder_provenance']
+      binding = receipt['vidb']
+      return false unless origin.is_a?(Hash) && origin['sources'].present?
+      return false unless binding.is_a?(Hash) && binding['record_id'] == asset.record_id
+
+      receipt['version'] == 1 && receipt['output_path'] == asset.last_known_path &&
+        receipt['project_id'].present?
+    end
+
+    def current_video?(path, receipt)
+      stat = File.lstat(path)
+      modified = Time.iso8601(receipt.fetch('modified_at').to_s)
+      stat.file? && stat.size == receipt['byte_size'] && stat.mtime.utc.iso8601(6) == modified.utc.iso8601(6)
+    end
 
     def project_paths(output, receipt)
       paths = ["#{output.sub(%r{\.[^/.]+\z}, '')}.json"]

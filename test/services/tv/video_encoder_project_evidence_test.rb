@@ -63,6 +63,30 @@ class Tv::VideoEncoderProjectEvidenceTest < ActiveSupport::TestCase
     end
   end
 
+  test 'a verified stored export survives project removal without masking conflicts' do
+    Dir.mktmpdir do |directory|
+      video = File.join(directory, 'film.mkv')
+      File.write(video, 'video')
+      receipt = { 'format' => 'video_encoder.completed_export', 'version' => 1,
+                  'output_path' => video, 'project_id' => 'project-42', 'byte_size' => 5,
+                  'modified_at' => File.mtime(video).utc.iso8601(6), 'vidb' => { 'record_id' => 42 } }
+      details = { 'video_encoder_export' => receipt,
+                  'video_encoder_provenance' => { 'sources' => [{ 'name' => 'film.m2t' }] } }
+      asset = Asset.new(video, 42, details)
+      evidence = Tv::VideoEncoderProjectEvidence.new
+      assert_equal :associated, evidence.call(asset)
+      asset.record_id = 43
+      assert_equal :unknown, evidence.call(asset)
+      asset.record_id = 42
+      path = File.join(directory, 'film.json')
+      File.write(path, '{broken')
+      assert_equal :unknown, evidence.call(asset)
+      File.delete(path)
+      File.write(video, 'changed')
+      assert_equal :unknown, evidence.call(asset)
+    end
+  end
+
   test 'an export receipt alone does not replace a missing project' do
     asset = Asset.new('/absent/movie.mkv', 42,
                       { 'video_encoder_export' => { 'output_path' => '/absent/movie.mkv',
