@@ -17,15 +17,19 @@ class BroadcastPartStatesTest < ActiveSupport::TestCase
     first = copy(1, 'one', 40)
     assert_not @record.reload.is_available
     assert_not @record.is_recorded
+    assert_not @record.ever_acquired
     second = copy(2, 'two', 42)
     assert @record.reload.is_available
     assert @record.is_recorded
+    assert @record.ever_acquired
     second.update!(status: 'deleted')
     assert_not @record.reload.is_available
     assert @record.is_recorded
+    assert @record.ever_acquired
     first.update!(status: 'deleted')
     assert_not @record.reload.is_available
     assert @record.is_recorded
+    assert @record.ever_acquired
   end
 
   test 'duplicate encodings of part one cannot complete the episode' do
@@ -40,6 +44,7 @@ class BroadcastPartStatesTest < ActiveSupport::TestCase
     copy(nil, 'whole', 82)
     assert @record.reload.is_available
     assert @record.is_recorded
+    assert @record.ever_acquired
   end
 
   test 'duration adds complementary parts and treats encodings as alternatives' do

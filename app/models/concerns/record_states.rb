@@ -46,8 +46,11 @@ module RecordStates
     return if state_container?
 
     with_lock do
-      recorded = is_recorded == true || recorded_video_asset_coverage?(video_assets.reload.to_a)
-      states = { is_recorded: recorded, is_available: complete_video_asset_coverage? }
+      assets = video_assets.reload.to_a
+      covered = VideoAssets::PartCoverage.recorded?(assets, expected_parts: broadcast_part_count)
+      recorded = is_recorded == true || is_available == true || covered
+      states = { is_recorded: recorded, is_available: complete_video_asset_coverage?(assets) }
+      states[:ever_acquired] = true if covered
       # These derived flags must not revalidate unrelated legacy catalogue metadata.
       changed = states.any? { |key, value| public_send(key) != value }
       update_columns(states.merge(updated_at: Time.current)) if changed
