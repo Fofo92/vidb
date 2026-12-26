@@ -1,5 +1,4 @@
 class RecordStateUpdate
-  FIELDS = %w[is_seen is_checked].freeze
   VALUES = { "yes" => true, "no" => false, "unknown" => nil }.freeze
 
   def initialize(parent:, field:, value:, child_id: nil)
@@ -22,9 +21,9 @@ class RecordStateUpdate
   private
 
   def validate_choice!
-    raise ArgumentError, "Propriété non modifiable ici." unless FIELDS.include?(@field)
+    raise ArgumentError, "Propriété non modifiable ici." unless @field == "is_seen"
     raise ArgumentError, "Valeur invalide." unless VALUES.key?(@value)
-    raise ArgumentError, "Choisis vu ou non vu." if @field == "is_seen" && @value == "unknown"
+    raise ArgumentError, "Choisis vu ou non vu." if @value == "unknown"
   end
 
   def targets
@@ -39,9 +38,6 @@ class RecordStateUpdate
   end
 
   def attributes
-    result = { @field => VALUES.fetch(@value) }
-    return result unless @field == "is_seen"
-
-    result.merge(seen_state_confirmed_at: Time.current)
+    { is_seen: VALUES.fetch(@value), seen_state_confirmed_at: Time.current }
   end
 end

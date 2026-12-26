@@ -10,10 +10,10 @@ class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
       status == 'present'
     end
   end
-  Episode = Struct.new(:id, :video_assets, :broadcast_part_count, :is_recorded, :is_seen)
+  Episode = Struct.new(:id, :video_assets, :broadcast_part_count, :ever_acquired, :is_seen)
 
-  def evidence(assets, parts: 1, recorded: false, project_state: :associated, seen: false)
-    record = Episode.new(42, assets, parts, recorded, seen)
+  def evidence(assets, parts: 1, acquired: false, project_state: :associated, seen: false)
+    record = Episode.new(42, assets, parts, acquired, seen)
     candidates = Object.new
     candidates.define_singleton_method(:call) { |_| { 7 => record } }
     projects = Object.new
@@ -31,8 +31,8 @@ class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
     [{ 'integrality' => 'incomplete' }, { 'damage' => 'severe' }].each do |condition|
       bad = Asset.new('present', nil, condition)
       good = Asset.new('present', nil, { 'integrality' => 'complete', 'damage' => 'none' })
-      assert_equal 'replace_copy', evidence([bad], recorded: true).kind
-      assert_equal 'available', evidence([bad, good], recorded: true).kind
+      assert_equal 'replace_copy', evidence([bad], acquired: true).kind
+      assert_equal 'available', evidence([bad, good], acquired: true).kind
     end
   end
 
@@ -68,18 +68,30 @@ class Tv::LibraryEpisodeAcquisitionsTest < ActiveSupport::TestCase
 
   test 'duplicate encodings of one part do not count as a complete episode' do
     part = Asset.new('present', 1)
-    assert_nil evidence([part, part.dup], parts: 2, recorded: true)
+    assert_nil evidence([part, part.dup], parts: 2)
+    assert_equal 'history', evidence([part, part.dup], parts: 2, acquired: true).kind
     complete = evidence([part, Asset.new('present', 2)], parts: 2)
     assert_equal 'available', complete.kind
     incomplete_now = evidence([part, Asset.new('missing', 2)], parts: 2)
     assert_equal 'history', incomplete_now.kind
   end
 
-  test 'legacy recording flags are distinguished from present copies' do
-    assert_equal 'recorded', evidence([], recorded: true).kind
-    assert_equal 'catalogue_unseen', evidence([], recorded: false).catalogue_status
-    assert_equal 'catalogue_seen', evidence([], recorded: nil, seen: true).catalogue_status
+  test 'historical acquisitions survive removal of all asset references' do
+    result = evidence([], acquired: true, seen: true)
+    assert_equal 'history', result.kind
+    assert_equal 'catalogue_seen', result.catalogue_status
+    assert_equal 'history', evidence([], acquired: true).kind
   end
+
+  test 'external viewing and unknown history do not establish acquisition' do
+    [false, nil].each do |acquired|
+      result = evidence([], acquired: acquired, seen: true)
+      assert_equal 'catalogue', result.kind
+      assert_equal 'catalogue_seen', result.catalogue_status
+    end
+    assert_equal 'catalogue_unseen', evidence([], acquired: false).catalogue_status
+  end
+
   test 'available copies without projects are candidates for reencoding regardless of audio or subtitles' do
     result = evidence([Asset.new('present', nil)], project_state: :absent)
     assert_equal 'reencode', result.kind

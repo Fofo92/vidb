@@ -107,25 +107,6 @@ class Record < ApplicationRecord
     where(is_seen: [false, nil]).count
   end
 
-  def self.number_of_seen_and_removed_records
-    where(is_seen: true, is_available: [false, nil]).count
-  end
-
-  def self.number_of_seen_and_available_records
-    where(is_seen: true, is_available: true).count
-  end
-
-  def self.number_of_unseen_and_available_records
-    where(is_seen: [false, nil], is_available: true).count
-  end
-
-  def self.number_of_unseen_and_removed_records
-    where(
-      is_seen: [false, nil],
-      is_available: [false, nil]
-    ).count
-  end
-
   def number_of_recorded_children
     state_counts.fetch(:is_recorded).fetch(:yes)
   end

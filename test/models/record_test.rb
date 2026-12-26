@@ -7,11 +7,11 @@ class RecordTest < ActiveSupport::TestCase
       long_name: "Version française"
     )
 
-    create_record("Vu disponible 1", seen: true, available: true)
-    create_record("Vu disponible 2", seen: true, available: true)
+    create_available_record("Vu disponible 1", seen: true)
+    create_available_record("Vu disponible 2", seen: true)
     create_record("Vu supprimé", seen: true, available: false)
 
-    create_record("Non vu disponible", seen: false, available: true)
+    create_available_record("Non vu disponible", seen: false)
     create_record("Non vu supprimé 1", seen: false, available: false)
     create_record("Non vu supprimé 2", seen: false, available: false)
   end
@@ -142,18 +142,10 @@ class RecordTest < ActiveSupport::TestCase
     season = create_child(series, "Saison 1")
 
     episode_one = create_child(season, "Épisode 1")
-    episode_one.update!(
-      is_recorded: true,
-      is_seen: true,
-      is_available: false
-    )
+    episode_one.update!(ever_acquired: true, is_seen: true)
 
     episode_two = create_child(season, "Épisode 2")
-    episode_two.update!(
-      is_recorded: true,
-      is_seen: false,
-      is_available: true
-    )
+    episode_two.video_assets.create!(last_known_path: "/videos/episode-two.mkv")
 
     create_child(season, "Épisode 3")
 
@@ -895,6 +887,11 @@ class RecordTest < ActiveSupport::TestCase
         language_version: @language_version
       }.merge(attributes)
     )
+  end
+
+  def create_available_record(title, seen:)
+    record = create_record(title, seen: seen, available: false)
+    record.video_assets.create!(last_known_path: "/videos/record-#{record.id}.mkv")
   end
 
   def create_record(title, seen:, available:)

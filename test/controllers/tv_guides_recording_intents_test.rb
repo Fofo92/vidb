@@ -394,9 +394,19 @@ class TvGuidesRecordingIntentsTest <
     assert_select "#{programme_selector('unselected')} [data-tv-guide-acquisition-kind='available']", count: 0
   end
 
+  test "retains acquisition history after the last copy reference is removed" do
+    episode = acquired_catalogue_episode
+    copy = episode.video_assets.create!(status: 'deleted', last_known_path: '/videos/old-episode.m4v', byte_size: 100)
+    copy.destroy!
+    assert episode.reload.ever_acquired
+    get tv_guide_url, params: guide_params
+    assert_select "#{programme_selector('unselected')} [data-tv-guide-acquisition-kind='history']",
+                  text: /indisponible/
+  end
+
   test "an ancestor recording flag cannot mark an unacquired episode" do
     episode = acquired_catalogue_episode
-    episode.parent.parent.update!(is_recorded: true)
+    episode.parent.parent.update!(ever_acquired: true)
     get tv_guide_url, params: guide_params
     assert_select "#{programme_selector('unselected')} [data-tv-guide-acquired-episode]", count: 0
   end

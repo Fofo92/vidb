@@ -305,12 +305,10 @@ class RecordsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
 
-    %w[is_recorded is_seen is_available].each do |attribute|
-      assert_select(
-        "input[type='checkbox'][name='record[#{attribute}]']:not([checked])"
-      )
+    assert_select "input[type='checkbox'][name='record[is_seen]']:not([checked])", count: 1
+    %w[is_recorded is_available is_checked ever_acquired].each do |attribute|
+      assert_select "input[name='record[#{attribute}]']", count: 0
     end
-    assert_select "input[name='record[is_checked]']", count: 0
   end
 
   test "displays child records ordered by rank" do

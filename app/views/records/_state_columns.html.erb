@@ -1,13 +1,8 @@
-<% fields = {
-  is_recorded: ["Enregistré", "fa-circle-dot"],
-  is_available: ["Disponible", "fa-hard-drive"],
-  is_seen: ["Vu", "fa-eye"]
-} %>
-<% fields = fields.slice(:is_seen) if local_assigns[:seen_only] %>
+<% fields = { is_seen: ["Vu", "fa-eye"] } %>
 <% interactive = local_assigns.fetch(:interactive, true) %>
 <% counts = record.state_counts unless header && !interactive %>
 <% fields.each do |field, (label, icon)| %>
-  <% editable = interactive && field == :is_seen %>
+  <% editable = interactive %>
   <% count = counts&.fetch(field) %>
   <% if header %>
     <th scope="col" class="text-center text-nowrap position-relative" data-state-column="<%= field %>">

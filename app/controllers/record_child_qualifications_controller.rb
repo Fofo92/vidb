@@ -53,7 +53,7 @@ class RecordChildQualificationsController < ApplicationController
   def metadata_params
     params.require(:record_child_qualification).permit(
       :parent_snapshot, child_ids: [], snapshots: {}, rows: {},
-                        common: [:record_kind, :year, :year_basis, :language_version_id, :is_seen, :is_checked,
+                        common: [:record_kind, :year, :year_basis, :language_version_id, :is_seen,
                                  :copy_language_version_id, :copy_medium_id,
                                  { fields: [], gender_ids: [], country_ids: [], medium_ids: [] }]
     )

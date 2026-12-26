@@ -14,7 +14,6 @@ module RecordChildQualificationsHelper
     when "medium_ids", "copy_medium_id" then @media
     when "language_version_id", "copy_language_version_id" then @languages
     when "is_seen" then [["Oui", "yes"], ["Non", "no"]]
-    when "is_checked" then [["Oui", "yes"], ["Non", "no"], ["Inconnu", "unknown"]]
     else []
     end
   end
@@ -23,7 +22,7 @@ module RecordChildQualificationsHelper
     return nil unless child
     return child.public_send(field) if %w[record_kind year year_basis gender_ids country_ids medium_ids
                                           language_version_id].include?(field)
-    return child_qualification_state(child, field) if %w[is_seen is_checked].include?(field)
+    return child_qualification_state(child, field) if field == "is_seen"
 
     assets = VideoAsset.where(record_id: child.state_leaves.map(&:id), status: "present")
     attribute = field == "copy_medium_id" ? :medium_id : :language_version_id

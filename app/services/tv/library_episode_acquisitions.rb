@@ -23,9 +23,7 @@ module Tv
                            'vérifie avant de conclure.'],
       'history' => ['Déjà acquis — indisponible',
                     'L’acquisition est conservée dans vidb, mais aucune copie complète n’est actuellement disponible.'],
-      'catalogue' => ['Fiche vidb sans copie', 'Aucune copie n’est disponible pour cette fiche.'],
-      'recorded' => ['Déjà enregistré — catalogue',
-                     'La fiche vidb est marquée enregistrée ; la disponibilité du fichier reste à vérifier.']
+      'catalogue' => ['Fiche vidb sans copie', 'Aucune copie n’est disponible pour cette fiche.']
     }.freeze
 
     private
@@ -87,7 +85,7 @@ module Tv
       kind = copy_condition_kind(record, assets)
       return kind if kind
       return 'history' if VideoAssets::PartCoverage.recorded?(assets, expected_parts: record.broadcast_part_count)
-      return 'recorded' if assets.empty? && record.is_recorded == true
+      return 'history' if record.ever_acquired == true
 
       nil
     end

@@ -79,14 +79,12 @@
 
     <div class="d-flex flex-row justify-content-between align-items-center">
       <div class="col align-self-start">
-        <hd>État</hd>
+        <strong>Visionnage</strong>
         <% if @record.state_container? %>
-          <p>États calculés à partir des épisodes et vidéos feuilles.</p>
+          <p>Le compteur regroupe les épisodes et les films de cette fiche.</p>
           <%= render "state_summary", record: @record %>
         <% else %>
-        <%= f.input :is_recorded, class: "padding=1px", label: "Enregistré" %>
-        <%= f.input :is_seen, label: "Visionné" %>
-        <%= f.input :is_available, label: "Disponible" %>
+          <%= f.input :is_seen, label: "Visionné" %>
         <% end %>
       </div>
     </div>

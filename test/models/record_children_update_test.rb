@@ -63,11 +63,11 @@ class RecordChildrenUpdateTest < ActiveSupport::TestCase
   end
 
   test "applies states to leaves below selected seasons" do
-    assert operation([@season], { fields: %w[is_seen is_checked], is_seen: "yes", is_checked: "yes" },
+    assert operation([@season], { fields: ["is_seen"], is_seen: "yes" },
                      parent: @series).call
     assert @first.reload.is_seen
     assert @second.reload.is_seen
-    assert @first.is_checked
+    assert_not @first.is_checked
     assert_equal 1, @season.reload.rank
   end
 
@@ -112,7 +112,9 @@ class RecordChildrenUpdateTest < ActiveSupport::TestCase
   end
 
   test "rejects unsupported fields invalid references and invalid states" do
-    assert_not operation([@first], fields: ["is_available"], is_available: "yes").call
+    %w[is_available is_recorded is_checked ever_acquired].each do |field|
+      assert_not operation([@first], { "fields" => [field], field => "yes" }).call
+    end
     assert_not operation([@first], fields: ["gender_ids"], gender_ids: ["invalid"]).call
     assert_not operation([@first], fields: ["country_ids"], country_ids: [99999999]).call
     assert_not operation([@first], fields: ["language_version_id"], language_version_id: "").call

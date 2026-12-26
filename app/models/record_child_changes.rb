@@ -1,8 +1,8 @@
 class RecordChildChanges
   ASSOCIATIONS = { "gender_ids" => Gender, "country_ids" => Country, "medium_ids" => Medium }.freeze
-  STATES = { "yes" => true, "no" => false, "unknown" => nil }.freeze
+  STATES = { "yes" => true, "no" => false }.freeze
   FIELDS = %w[record_kind year gender_ids country_ids medium_ids language_version_id
-              is_seen is_checked copy_language_version_id copy_medium_id].freeze
+              is_seen copy_language_version_id copy_medium_id].freeze
 
   def self.values(parameters)
     parameters = parameters.to_h.stringify_keys
@@ -98,16 +98,10 @@ class RecordChildChanges
   end
 
   def update_states
-    values = @values.slice("is_seen", "is_checked")
-    return if values.empty?
-    raise ArgumentError, "Choisis vu ou non vu." if values["is_seen"] == "unknown"
+    return unless @values.key?("is_seen")
 
-    attributes = values.transform_values do |value|
-      raise ArgumentError, "État invalide." unless STATES.key?(value)
-
-      STATES.fetch(value)
-    end
-    attributes["seen_state_confirmed_at"] = Time.current if values.key?("is_seen")
+    seen = STATES.fetch(@values["is_seen"]) { raise ArgumentError, "Choisis vu ou non vu." }
+    attributes = { is_seen: seen, seen_state_confirmed_at: Time.current }
     @record.state_leaves.each { |leaf| leaf.update!(attributes) }
   end
 

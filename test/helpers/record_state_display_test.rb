@@ -9,10 +9,10 @@ class RecordStateDisplayTest < ActionView::TestCase
                              language_version: language, is_checked: true, is_seen: false)
   end
 
-  test "table headers have three state columns without verification" do
+  test "table headers show only the viewing state" do
     render inline: '<table><thead><tr><%= render "records/state_columns", record: record,
                         header: true, interactive: false %></tr></thead></table>', locals: { record: @record }
-    assert_select "th[data-state-column]", count: 3
+    assert_select "th[data-state-column]", count: 1
     assert_select "[data-state-column=is_checked]", count: 0
     assert_select "[data-state-column=is_seen]", count: 1
   end
@@ -20,7 +20,8 @@ class RecordStateDisplayTest < ActionView::TestCase
   test "table cells and summary omit verification while preserving legacy seen interpretation" do
     render inline: '<table><tbody><tr><%= render "records/state_columns", record: record,
                         header: false, interactive: false %></tr></tbody></table>', locals: { record: @record }
-    assert_select "td[data-state-column]", count: 3
+    assert_select "td[data-state-column]", count: 1
+    assert_select "td[data-state-column=is_seen]", count: 1
     assert_select "[data-state-column=is_checked]", count: 0
     render partial: "records/state_summary", locals: { record: @record }
     assert_select "[data-state=is_checked]", count: 0

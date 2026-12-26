@@ -44,6 +44,34 @@ class RecordStatesTest < ActiveSupport::TestCase
     assert_equal({ yes: 1, no: 16, unknown: 0, total: 17 }, @series.reload.state_counts[:is_seen])
   end
 
+  test 'legacy flags cannot establish availability or acquisition' do
+    @first.update_columns(is_available: true, is_recorded: true, is_checked: true, ever_acquired: nil)
+    assert_equal false, @first.effective_state(:is_available)
+    assert_nil @first.effective_state(:is_recorded)
+    @second.update_columns(ever_acquired: false, is_seen: true, is_checked: false)
+    assert_equal false, @second.effective_state(:is_recorded)
+    assert_equal({ yes: 0, no: 1, unknown: 1, total: 2 }, @series.state_counts[:is_recorded])
+  end
+
+  test 'historical acquisition does not require a remaining copy' do
+    @first.update_columns(ever_acquired: true, is_recorded: false)
+    assert_equal true, @first.effective_state(:is_recorded)
+    assert_equal false, @first.effective_state(:is_available)
+  end
+
+  test 'availability statistics count distinct present parts only' do
+    @first.update!(broadcast_part_count: 2)
+    [1, 1, 2].each_with_index do |part, index|
+      @first.video_assets.create!(last_known_path: "/videos/part-#{index}.mkv", broadcast_part_number: part)
+    end
+    @first.update_columns(is_available: false)
+    assert_equal 1, Record.where(id: @first.id).number_of_unseen_and_available_records
+    @first.video_assets.find_by!(broadcast_part_number: 2).update!(status: 'missing')
+    @first.update_columns(is_available: true)
+    assert_equal 0, Record.where(id: @first.id).number_of_unseen_and_available_records
+    assert_equal true, @first.reload.effective_state(:is_recorded)
+  end
+
   test 'available implies recorded and historical recording cannot be cleared' do
     @first.update!(is_available: true)
     assert_equal true, @first.reload.is_recorded

@@ -10,6 +10,36 @@ module RecordStates
     before_create :confirm_initial_unseen_state
   end
 
+  class_methods do
+    # SQL equivalent of PartCoverage.available? for aggregate statistics.
+    def available_record_ids
+      VideoAsset.joins(:record).where(status: 'present').select(:record_id)
+                .group(:record_id, 'records.broadcast_part_count').having(<<~SQL)
+                  BOOL_OR(video_assets.broadcast_part_number IS NULL)
+                  OR (records.broadcast_part_count > 1
+                      AND MIN(video_assets.broadcast_part_number) = 1
+                      AND MAX(video_assets.broadcast_part_number) = records.broadcast_part_count
+                      AND COUNT(DISTINCT video_assets.broadcast_part_number) = records.broadcast_part_count)
+                SQL
+    end
+
+    def number_of_seen_and_removed_records
+      where(is_seen: true).where.not(id: available_record_ids).count
+    end
+
+    def number_of_seen_and_available_records
+      where(is_seen: true, id: available_record_ids).count
+    end
+
+    def number_of_unseen_and_available_records
+      where(is_seen: [false, nil], id: available_record_ids).count
+    end
+
+    def number_of_unseen_and_removed_records
+      where(is_seen: [false, nil]).where.not(id: available_record_ids).count
+    end
+  end
+
   def state_container?
     %w[collection series season].include?(record_kind) || (persisted? && has_children?)
   end
@@ -34,12 +64,10 @@ module RecordStates
     raise ArgumentError, 'Unsupported state' unless FIELDS.include?(field)
     return is_seen == true if field == :is_seen
 
-    assets = video_assets.to_a
-    observed = asset_state(field, assets)
-    return observed unless observed.nil?
+    return is_checked if field == :is_checked
+    return complete_video_asset_coverage?(video_assets.to_a) if field == :is_available
 
-    value = public_send(field)
-    unverified_negative?(field, value) ? nil : value
+    ever_acquired
   end
 
   def refresh_video_asset_states!
@@ -65,32 +93,19 @@ module RecordStates
     self.seen_state_confirmed_at ||= Time.current
   end
 
-  def asset_state(field, assets)
-    return complete_video_asset_coverage?(assets) if field == :is_available && assets.any?
-    return true if field == :is_recorded && recorded_video_asset_coverage?(assets)
-
-    nil
-  end
-
-  def unverified_negative?(field, value)
-    value == false && field != :is_checked && is_checked != true
-  end
-
   def preserve_recording_history
     return if state_container?
 
     self.is_recorded = true if is_recorded_in_database == true || is_available == true
     return unless persisted? && video_assets.exists?
 
-    self.is_recorded = true if recorded_video_asset_coverage?(video_assets.reload.to_a)
-    self.is_available = complete_video_asset_coverage?
+    assets = video_assets.reload.to_a
+    self.ever_acquired = true if VideoAssets::PartCoverage.recorded?(assets, expected_parts: broadcast_part_count)
+    self.is_recorded = true if ever_acquired
+    self.is_available = complete_video_asset_coverage?(assets)
   end
 
-  def complete_video_asset_coverage?(assets = video_assets.reload.to_a)
+  def complete_video_asset_coverage?(assets)
     VideoAssets::PartCoverage.available?(assets, expected_parts: broadcast_part_count)
-  end
-
-  def recorded_video_asset_coverage?(assets)
-    is_available == true || VideoAssets::PartCoverage.recorded?(assets, expected_parts: broadcast_part_count)
   end
 end

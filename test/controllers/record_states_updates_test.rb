@@ -27,11 +27,11 @@ class RecordStatesUpdatesTest < ActionDispatch::IntegrationTest
     assert_includes response.parsed_body.fetch("rows"), "✗"
   end
 
-  test "changing editorial verification preserves an explicit unseen choice" do
+  test "editorial verification changes are rejected without changing viewing state" do
     update_state(@season, field: "is_seen", value: "no", child_id: @episode.id)
     update_state(@season, field: "is_checked", value: "yes", child_id: @episode.id)
-    update_state(@season, field: "is_checked", value: "no", child_id: @episode.id)
-    assert_response :success
+    assert_response :unprocessable_content
+    assert_not @episode.reload.is_checked
     assert_equal false, @episode.reload.effective_state(:is_seen)
   end
 
@@ -70,7 +70,7 @@ class RecordStatesUpdatesTest < ActionDispatch::IntegrationTest
   end
 
   test "recorded and available cannot be changed by this endpoint" do
-    %w[is_recorded is_available].each do |field|
+    %w[is_recorded is_available ever_acquired].each do |field|
       update_state(@season, field: field, value: "yes", child_id: @episode.id)
       assert_response :unprocessable_content
       assert_not @episode.reload.public_send(field)
